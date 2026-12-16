@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máquinas de vector soporte</title>
+<meta name="claude:search" content="Página interactiva para aprender Support Vector Machines (SVM) paso a paso: hiperplano, margen, vectores de soporte, hard y soft margin, escalado, truco del kernel, kernels lineal, polinómico y RBF, parámetros de SVC y regresión SVR. Explicado con pocas matemáticas: los modelos se entrenan en el navegador al mover los controles, con vistas 3D giratorias de los kernels y del paisaje de decisión. Fondo negro con títulos en rojo, al estilo de una presentación de clase; termina con una chuleta de hiperparámetros.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#171717;--line:#2e2e2e;--ink:#f1f1f1;--mute:#a8a8a8;--red:#ff1f1f;--pos:#ffc928;--neg:#3d9bff;--sv:#ff2a2a}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Carlito,Calibri,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2{color:var(--red);font-weight:400;line-height:1.05;margin:0 0 .45em}h1{font-size:clamp(40px,6.2vw,68px)}h2{font-size:clamp(32px,4.4vw,50px)}
+h3{font-size:23px;font-weight:700;line-height:1.2;margin:1.4em 0 .4em;color:#fff}h4{font-size:18px;margin:0 0 .3em;color:#fff}
+p,li{max-width:72ch}p{margin:0 0 .9em}.lead{font-size:20px;color:#e2e2e2}a{color:#ff6b6b}strong{color:#fff}.pos{color:var(--pos)}.neg{color:var(--neg)}.svc{color:var(--sv)}
+.band{padding:clamp(44px,6vw,92px) max(5vw,16px);border-top:1px solid #1c1c1c}.in{max-width:1240px;margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px 32px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.demo{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:26px 0}.demo.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(240px,.75fr)}
+@media(max-width:900px){.demo,.demo.wide{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative}.fig canvas{display:block;border-radius:10px;touch-action:none}.cap{font-size:14.5px;color:var(--mute);margin:.6em 0 0;max-width:none}
+.side{display:flex;flex-direction:column;gap:14px}.ctl{display:block}.ctl>span{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:#ddd}.ctl output{color:#fff;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--red);height:30px;margin:2px 0}input[type=checkbox]{accent-color:var(--red);width:18px;height:18px;vertical-align:-3px;margin-right:8px}.chk{display:flex;align-items:center;min-height:36px;font-size:15px}
+.btn,.seg button{font:inherit;font-size:15px;color:#fff;background:#242424;border:1px solid #3c3c3c;border-radius:999px;padding:8px 15px;min-height:44px;cursor:pointer}.btn:hover,.seg button:hover{border-color:#777}.btn:focus-visible,.seg button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true],.btn.on{background:var(--red);border-color:var(--red)}.lbl{font-size:13.5px;color:var(--mute);margin:0 0 4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:0}.stats>div{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:7px 11px}.stats dt{font-size:13.5px;color:var(--mute);line-height:1.25}.stats dd{margin:2px 0 0;font-size:23px;color:#fff;line-height:1.2}
+.m{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.05em}.eq{display:block;background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:21px;overflow-x:auto;white-space:nowrap;text-align:center}
+pre{background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;font:14px/1.55 ui-monospace,Consolas,"Cascadia Mono",monospace;overflow-x:auto;color:#e8e8e8}.code{position:relative;margin:14px 0}.code .copy{position:absolute;top:8px;right:8px;min-height:34px;padding:4px 12px;font-size:14px}
+.k{color:#ff7a7a}.s{color:#9fe0a4}.c{color:#8a8a8a}.n{color:#ffc928}
+details.aula{background:#120808;border:1px solid #3a1616;border-radius:12px;padding:4px 16px;margin:18px 0}details.aula summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#ff8a8a;font-weight:700}details.aula[open]{padding-bottom:12px}
+details.math{background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:18px 0}details.math summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.v3d{position:relative;aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,#1b1b1b,#070707 75%);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab}.v3d.grab{cursor:grabbing}.v3d canvas{display:block}
+.v3lab{position:absolute;inset:0;pointer-events:none}.v3lab span{position:absolute;left:0;top:0;font-size:14px;color:#ddd;white-space:nowrap;text-shadow:0 0 4px #000,0 0 2px #000}.v3lab .ax{color:#9a9a9a;font-style:italic}.v3lab .hl{color:#fff;font-weight:700}
+.v3bar{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}.v3bar button{font:inherit;font-size:14px;color:#fff;background:rgba(20,20,20,.8);border:1px solid #444;border-radius:999px;min-width:36px;min-height:36px;padding:2px 10px;cursor:pointer}.v3hint{position:absolute;left:10px;top:8px;font-size:13px;color:#8a8a8a;pointer-events:none}.no3d{padding:24px;color:var(--mute)}
+.msg{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15.5px;min-height:46px;margin:0;max-width:none}.msg.warn{border-color:#7a1d1d;background:#1d0a0a}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- ===================== PORTADA ===================== -->
+<style>
+.hero{padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(28px,4vw,48px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.hero .v3d{aspect-ratio:5/4}
+.kick{font-size:17px;color:#cfcfcf;margin:0 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 0;padding:0;list-style:none;font-size:15.5px;color:#cfcfcf}
+.facts b{color:#fff;font-size:26px;display:block;line-height:1.1;font-weight:400}
+nav.toc{position:relative;z-index:5;background:rgba(0,0,0,.92);border-top:1px solid #222;border-bottom:1px solid #222;padding:0 max(5vw,16px)}
+nav.toc .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav.toc a{flex:none;color:#d8d8d8;text-decoration:none;font-size:15px;padding:12px 10px;display:inline-block;border-bottom:2px solid transparent}
+nav.toc a:hover,nav.toc a.cur{color:#fff;border-bottom-color:var(--red)}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+</style>
+<header class="hero">
+  <div class="in">
+    <div>
+      <p class="kick">Machine Learning · Support Vector Machines</p>
+      <h1>Máquinas de vector soporte</h1>
+      <p class="lead">Un SVM busca la frontera que separa dos clases dejando la calle más ancha posible entre ellas. Con esa idea, y con el truco del kernel, resuelve problemas lineales y no lineales, de clasificación y de regresión.</p>
+      <p>Todos los modelos de esta página se entrenan en tu navegador cada vez que mueves un control. Usan el mismo algoritmo que scikit-learn tiene por debajo, el SMO de libsvm, así que lo que ves no son dibujos preparados: son SVM de verdad.</p>
+      <ul class="facts">
+        <li><b>3</b>kernels: lineal, polinómico y RBF</li>
+        <li><b>2</b>tareas: clasificación (SVC) y regresión (SVR)</li>
+        <li><b>1</b>idea: maximizar el margen</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <div class="v3d" id="v-hero"></div>
+      <p class="cap">El paisaje de decisión de un SVM con kernel RBF entrenado ahora mismo sobre el conjunto de las lunas. Donde la superficie queda por encima del plano gris, el modelo predice la clase <span class="pos">amarilla</span>; por debajo, la <span class="neg">azul</span>. La línea blanca es la frontera.</p>
+    </div>
+  </div>
+</header>
+<nav class="toc" aria-label="Secciones"><div class="scroll">
+  <a href="#definicion">Definición</a><a href="#hiperplano">Hiperplano</a><a href="#margen">Margen</a><a href="#hard">Hard margin</a><a href="#soft">Soft margin</a><a href="#escalado">Escalado</a><a href="#no-lineal">No lineal</a><a href="#truco">Truco del kernel</a><a href="#kernels">Kernels</a><a href="#laboratorio">Laboratorio</a><a href="#parametros">Parámetros SVC</a><a href="#svr">Regresión</a><a href="#sklearn">scikit-learn</a><a href="#balance">Ventajas</a><a href="#chuleta">Chuleta</a>
+</div></nav>
+
+<!-- ===================== DEFINICIÓN ===================== -->
+<style>
+.street svg{width:100%;height:auto;display:block}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:20px 0}
+.trio .card h4{color:var(--red);font-size:20px;font-weight:400}
+</style>
+<section class="band" id="definicion"><div class="in">
+  <h2>Un SVM busca la calle más ancha entre dos clases</h2>
+  <div class="cols">
+    <div>
+      <p class="lead">Una <strong>Support Vector Machine</strong> es un algoritmo de aprendizaje supervisado: aprende a partir de ejemplos que ya tienen la respuesta correcta.</p>
+      <p>Resuelve problemas <strong>lineales y no lineales</strong>, de <strong>clasificación</strong> (en scikit-learn, <code>SVC</code>) y de <strong>regresión</strong> (<code>SVR</code>). Es uno de los modelos clásicos más usados por su versatilidad y su precisión, sobre todo con conjuntos de datos pequeños o medianos y con muchas variables.</p>
+      <p>Como trabaja midiendo distancias entre puntos, es <strong>sensible a la escala</strong> de las variables: casi siempre se estandarizan antes de entrenar. Lo verás con tus propios ojos más abajo.</p>
+    </div>
+    <figure class="street" style="margin:0">
+      <svg viewBox="0 0 600 330" role="img" aria-label="Esquema de un SVM: una calle diagonal separa círculos amarillos de cuadrados azules; los puntos que tocan los bordes de la calle están rodeados en rojo">
+        <rect width="600" height="330" rx="12" fill="#0b0b0b"/>
+        <g transform="rotate(-22 300 165)">
+          <rect x="-200" y="128" width="1000" height="74" fill="#242424"/>
+          <line x1="-200" y1="165" x2="800" y2="165" stroke="#fff" stroke-width="3"/>
+          <line x1="-200" y1="128" x2="800" y2="128" stroke="#bbb" stroke-width="1.6" stroke-dasharray="7 6"/>
+          <line x1="-200" y1="202" x2="800" y2="202" stroke="#bbb" stroke-width="1.6" stroke-dasharray="7 6"/>
+          <g fill="#ffc928" stroke="#000" stroke-width="1.2">
+            <circle cx="150" cy="120" r="8"/><circle cx="330" cy="120" r="8"/><circle cx="90" cy="80" r="8"/><circle cx="200" cy="70" r="8"/><circle cx="270" cy="95" r="8"/><circle cx="380" cy="60" r="8"/><circle cx="440" cy="92" r="8"/><circle cx="130" cy="40" r="8"/><circle cx="300" cy="35" r="8"/>
+          </g>
+          <g fill="#3d9bff" stroke="#000" stroke-width="1.2">
+            <rect x="242" y="202" width="15" height="15" transform="translate(0 -7.5)"/><rect x="200" y="240" width="15" height="15"/><rect x="300" y="228" width="15" height="15"/><rect x="380" y="250" width="15" height="15"/><rect x="460" y="225" width="15" height="15"/><rect x="250" y="280" width="15" height="15"/><rect x="420" y="290" width="15" height="15"/><rect x="520" y="265" width="15" height="15"/>
+          </g>
+          <g fill="none" stroke="#ff2a2a" stroke-width="2.4"><circle cx="150" cy="120" r="14"/><circle cx="330" cy="120" r="14"/><circle cx="249.5" cy="202" r="15"/></g>
+          <line x1="560" y1="128" x2="560" y2="202" stroke="#ff2a2a" stroke-width="2"/><path d="M555 136 560 128 565 136M555 194 560 202 565 194" fill="none" stroke="#ff2a2a" stroke-width="2"/>
+        </g>
+        <g font-family="Carlito,Calibri,sans-serif" font-size="17" fill="#fff">
+          <text x="24" y="300">hiperplano (la frontera)</text><path d="M120 284 150 246" stroke="#fff" stroke-width="1.2"/>
+          <text x="430" y="30" fill="#ff8a8a">margen</text><path d="M470 36 520 80" stroke="#ff8a8a" stroke-width="1.2"/>
+          <text x="270" y="318" fill="#ff8a8a">vectores de soporte</text><path d="M300 302 285 255" stroke="#ff8a8a" stroke-width="1.2"/>
+          <text x="22" y="36" fill="#ffc928">clase amarilla</text><text x="520" y="318" fill="#3d9bff">clase azul</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+  <div class="trio">
+    <div class="card"><h4>Hiperplano</h4><p>La frontera que divide el espacio en dos: a un lado se predice una clase y al otro la contraria. En 2D es una recta.</p></div>
+    <div class="card"><h4>Margen</h4><p>La anchura de la calle que queda libre a cada lado de la frontera. El SVM la hace lo más ancha posible.</p></div>
+    <div class="card"><h4>Vectores de soporte</h4><p>Los puntos que tocan el bordillo de la calle. Ellos solos sostienen la frontera, y de ahí viene el nombre del algoritmo.</p></div>
+  </div>
+
+  <h3>Antes de la teoría: ¿qué frontera elegirías tú?</h3>
+  <p>Son datos reales: largo y ancho del pétalo de flores Iris <span class="pos">setosa (amarillo)</span> y <span class="neg">versicolor (azul)</span>. Prueba las tres rectas candidatas, mueve la tuya arrastrando sus dos extremos y, al final, pide la solución del SVM.</p>
+  <div class="demo">
+    <div class="fig"><canvas id="c-elige"></canvas><p class="cap">Con «Mover la mía» seleccionado, arrastra los dos círculos blancos.</p></div>
+    <div class="side">
+      <div><p class="lbl">Frontera</p><div class="seg" id="elige-btns" role="group" aria-label="Frontera candidata">
+        <button type="button" data-v="a" aria-pressed="true">Recta A</button><button type="button" data-v="b" aria-pressed="false">Recta B</button><button type="button" data-v="c" aria-pressed="false">Recta C</button><button type="button" data-v="mia" aria-pressed="false">Mover la mía</button><button type="button" data-v="svm" aria-pressed="false">Solución del SVM</button>
+      </div></div>
+      <dl class="stats">
+        <div><dt>¿Separa las clases?</dt><dd id="e-sep">—</dd></div>
+        <div><dt>Puntos mal clasificados</dt><dd id="e-err">—</dd></div>
+        <div><dt>Distancia al punto más cercano</dt><dd id="e-dist">—</dd></div>
+        <div><dt>Lo que consigue el SVM</dt><dd id="e-svm">—</dd></div>
+      </dl>
+      <p class="msg" id="e-msg">La recta A ni siquiera separa las dos especies.</p>
+    </div>
+  </div>
+  <p>Varias rectas separan perfectamente las dos especies, pero no todas son igual de buenas. Las que pasan rozando los puntos son frágiles: una flor nueva, un poco distinta de las que hemos visto, caería en el lado equivocado. El SVM elige la recta que se mantiene <strong>lo más lejos posible de ambas clases</strong>, y por eso generaliza mejor. Las distancias se miden en centímetros, en el mismo espacio de las dos variables.</p>
+  <details class="aula"><summary>Para la clase</summary><p>Antes de pulsar «Solución del SVM», pide a los alumnos que voten qué recta les parece mejor y por qué. Casi siempre alguien dice «la que pasa por el medio»: ésa es exactamente la intuición del margen máximo, y conviene ponerle nombre en ese momento.</p></details>
+</div></section>
+
+<!-- ===================== HIPERPLANO ===================== -->
+<style>
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:18px 0}
+.dims .card{padding:14px 16px}.dims svg{width:100%;height:96px;display:block;margin-bottom:6px}
+.dims b{color:#fff;font-weight:700}
+#h-formula{font-size:19px;white-space:normal;text-align:left;line-height:1.7}
+</style>
+<section class="band" id="hiperplano"><div class="in">
+  <h2>El hiperplano divide el espacio en dos mitades</h2>
+  <p class="lead">Un hiperplano es un subespacio plano y afín (no tiene por qué pasar por el origen) de dimensión <span class="m"><i>p</i> − 1</span>, donde <span class="m"><i>p</i></span> es el número de variables.</p>
+  <div class="dims">
+    <div class="card"><svg viewBox="0 0 200 96"><line x1="10" y1="48" x2="190" y2="48" stroke="#666" stroke-width="2"/><circle cx="60" cy="48" r="6" fill="#3d9bff"/><circle cx="85" cy="48" r="6" fill="#3d9bff"/><circle cx="135" cy="48" r="6" fill="#ffc928"/><circle cx="160" cy="48" r="6" fill="#ffc928"/><line x1="110" y1="22" x2="110" y2="74" stroke="#fff" stroke-width="3"/></svg><b>p = 1:</b> el hiperplano es un punto sobre la recta.</div>
+    <div class="card"><svg viewBox="0 0 200 96"><rect x="10" y="6" width="180" height="84" fill="#121212"/><line x1="40" y1="90" x2="160" y2="6" stroke="#fff" stroke-width="3"/><circle cx="50" cy="30" r="5" fill="#ffc928"/><circle cx="70" cy="45" r="5" fill="#ffc928"/><rect x="130" y="60" width="9" height="9" fill="#3d9bff"/><rect x="150" y="45" width="9" height="9" fill="#3d9bff"/></svg><b>p = 2:</b> el hiperplano es una recta en el plano.</div>
+    <div class="card"><svg viewBox="0 0 200 96"><path d="M30 70 90 40 180 40 120 70Z" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="2"/><circle cx="70" cy="22" r="5" fill="#ffc928"/><circle cx="140" cy="18" r="5" fill="#ffc928"/><rect x="60" y="78" width="9" height="9" fill="#3d9bff"/><rect x="130" y="80" width="9" height="9" fill="#3d9bff"/></svg><b>p = 3:</b> el hiperplano es un plano en el espacio.</div>
+    <div class="card"><svg viewBox="0 0 200 96"><text x="100" y="58" text-anchor="middle" fill="#888" font-size="30" font-family="Carlito,sans-serif">p &gt; 3</text></svg><b>p &gt; 3:</b> ya no se puede dibujar, pero las matemáticas son exactamente las mismas.</div>
+  </div>
+  <p>Todos los puntos que caen <strong>sobre</strong> el hiperplano cumplen la ecuación</p>
+  <span class="eq m">β<sub>0</sub> + β<sub>1</sub><i>X</i><sub>1</sub> + β<sub>2</sub><i>X</i><sub>2</sub> + … + β<sub><i>p</i></sub><i>X</i><sub><i>p</i></sub> = 0</span>
+  <p>y los demás caen a un lado u otro según el <strong>signo</strong> del resultado: <span class="pos">mayor que cero</span> en una mitad, <span class="neg">menor que cero</span> en la otra. Clasificar es tan sencillo como calcular esa suma y mirar su signo.</p>
+
+  <div class="demo">
+    <div class="fig"><canvas id="c-hip"></canvas><p class="cap">Arrastra el punto blanco por el plano. La flecha roja apunta siempre hacia el lado positivo.</p></div>
+    <div class="side">
+      <label class="ctl"><span>β₀ (desplaza la recta) <output id="h-b0o"></output></span><input type="range" id="h-b0" min="-3" max="3" step="0.1" value="0.5"></label>
+      <label class="ctl"><span>β₁ (peso de X₁) <output id="h-b1o"></output></span><input type="range" id="h-b1" min="-2" max="2" step="0.1" value="1"></label>
+      <label class="ctl"><span>β₂ (peso de X₂) <output id="h-b2o"></output></span><input type="range" id="h-b2" min="-2" max="2" step="0.1" value="-0.8"></label>
+      <p class="msg m" id="h-formula">—</p>
+      <dl class="stats"><div><dt>Distancia a la frontera</dt><dd id="h-dist">—</dd></div></dl>
+    </div>
+  </div>
+  <p>El resultado de la suma no sólo dice el lado: cuanto más grande es, en positivo o en negativo, más lejos está el punto de la frontera. El SVM usará esta idea para medir el margen.</p>
+
+  <h3>En tres dimensiones, el hiperplano es un plano</h3>
+  <div class="demo">
+    <div class="fig"><div class="v3d" id="v-hip"></div><p class="cap">Cada punto se colorea según el signo de β₀ + β₁X₁ + β₂X₂ + β₃X₃. Gira la escena y cambia los coeficientes.</p></div>
+    <div class="side">
+      <label class="ctl"><span>β₀ <output id="h3-b0o"></output></span><input type="range" id="h3-b0" min="-2" max="2" step="0.1" value="0"></label>
+      <label class="ctl"><span>β₁ <output id="h3-b1o"></output></span><input type="range" id="h3-b1" min="-2" max="2" step="0.1" value="0.6"></label>
+      <label class="ctl"><span>β₂ <output id="h3-b2o"></output></span><input type="range" id="h3-b2" min="-2" max="2" step="0.1" value="-0.5"></label>
+      <label class="ctl"><span>β₃ <output id="h3-b3o"></output></span><input type="range" id="h3-b3" min="-2" max="2" step="0.1" value="1"></label>
+      <dl class="stats"><div><dt>Puntos con signo +</dt><dd id="h3-pos" class="pos">—</dd></div><div><dt>Puntos con signo −</dt><dd id="h3-neg" class="neg">—</dd></div></dl>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===================== MARGEN ===================== -->
+<section class="band" id="margen"><div class="in">
+  <h2>El hiperplano óptimo es el que deja el mayor margen</h2>
+  <div class="cols">
+    <div>
+      <p class="lead">Si dos clases se pueden separar, existen <strong>infinitas</strong> rectas que lo hacen. Sólo una es óptima: la que deja la calle más ancha entre las dos clases, es decir, el mayor margen.</p>
+      <p>Imagina que ensanchas la calle por los dos lados a la vez, sin dejar que ningún punto quede dentro. Llega un momento en que los bordillos tocan algunos puntos y ya no se puede ensanchar más. Esa es la solución del SVM.</p>
+    </div>
+    <div>
+      <p>Los puntos que tocan el bordillo son los <strong class="svc">vectores de soporte</strong>. Son ellos los que «aguantan» la frontera: si se mueven, la frontera se mueve con ellos. El resto de puntos <strong>no tiene ningún impacto</strong> mientras no invada la calle.</p>
+      <p>Compruébalo: arrastra cualquier punto. Si mueves uno que no tenga anillo rojo, la frontera ni se inmuta. Si mueves un vector de soporte, todo se recalcula.</p>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="fig"><canvas id="c-margen"></canvas><p class="cap">SVM lineal de margen duro entrenado en directo. Los anillos rojos marcan los vectores de soporte.</p></div>
+    <div class="side">
+      <dl class="stats">
+        <div><dt>Anchura de la calle</dt><dd id="m-width">—</dd></div>
+        <div><dt>Vectores de soporte</dt><dd id="m-nsv">—</dd></div>
+        <div><dt>Puntos que no influyen</dt><dd id="m-free">—</dd></div>
+      </dl>
+      <p class="msg" id="m-msg">Arrastra un punto para empezar.</p>
+      <button class="btn" type="button" id="m-reset">Restaurar los puntos</button>
+    </div>
+  </div>
+  <p>Esta es la gran ventaja práctica del SVM: después de entrenar, el modelo sólo necesita recordar los vectores de soporte. Todos los demás puntos podrían borrarse y las predicciones serían exactamente las mismas.</p>
+  <details class="aula"><summary>Para la clase</summary><p>Pide a un alumno que arrastre un punto lejano de la frontera y a otro que arrastre un punto con anillo rojo. Que la frontera no se mueva en el primer caso suele sorprender, y es la mejor forma de que entiendan de dónde viene el nombre del algoritmo.</p></details>
+</div></section>
+
+<!-- ===================== HARD MARGIN ===================== -->
+<section class="band" id="hard"><div class="in">
+  <h2>Hard margin: cero errores permitidos, y eso es un problema</h2>
+  <p class="lead">El clasificador de margen duro (<em>hard margin classifier</em>) usa el hiperplano óptimo tal cual: exige que todos los puntos queden fuera de la calle y en su lado. Eso le da tres problemas serios.</p>
+  <div class="cols">
+    <div class="card"><h4>Sólo funciona si los datos son linealmente separables</h4><p>Si un solo punto cae en el territorio de la otra clase, no existe ninguna recta que cumpla las restricciones. El problema no tiene solución.</p></div>
+    <div class="card"><h4>Es muy sensible a los outliers</h4><p>Un único punto raro cerca de la otra clase arrastra la frontera hacia él y estrecha la calle hasta dejarla casi en nada.</p></div>
+    <div class="card"><h4>Tiende al overfitting</h4><p>Como se adapta a cada punto, por raro que sea, memoriza el ruido del entrenamiento y generaliza peor con datos nuevos.</p></div>
+  </div>
+  <div class="demo">
+    <div class="fig"><canvas id="c-hard"></canvas><p class="cap">Iris setosa (amarillo) y versicolor (azul). El SVM se entrena con un C enorme para que se comporte como margen duro.</p></div>
+    <div class="side">
+      <div><p class="lbl">Escenario</p><div class="seg" id="hard-btns" role="group" aria-label="Escenario">
+        <button type="button" data-v="0" aria-pressed="true">Datos limpios</button><button type="button" data-v="1" aria-pressed="false">Outlier dentro del grupo azul</button><button type="button" data-v="2" aria-pressed="false">Outlier cerca de la frontera</button>
+      </div></div>
+      <dl class="stats"><div><dt>Anchura del margen</dt><dd id="hd-width">—</dd></div><div><dt>Respecto a los datos limpios</dt><dd id="hd-rel">—</dd></div></dl>
+      <p class="msg" id="hd-msg">—</p>
+    </div>
+  </div>
+  <p>La solución es relajar la exigencia: permitir que algunos puntos invadan la calle, o incluso que queden en el lado equivocado, a cambio de un precio. Eso es el <strong>soft margin</strong>.</p>
+</div></section>
+
+<!-- ===================== SOFT MARGIN ===================== -->
+<style>
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr);align-items:center;gap:10px;font-size:14.5px;color:#ccc}
+.bar i{display:block;height:14px;border-radius:7px;background:#fff;transition:width .2s}.bar i.v{background:var(--red)}
+</style>
+<section class="band" id="soft"><div class="in">
+  <h2>Soft margin: el parámetro C decide cuánto cuesta cada error</h2>
+  <div class="cols">
+    <div>
+      <p class="lead">El clasificador de margen blando (<em>soft margin classifier</em>) usa una frontera que <strong>no separa perfectamente</strong> las clases: permite que algunos puntos caigan dentro de la calle o incluso en el lado incorrecto.</p>
+      <p>A cambio, cada punto que invade la calle se paga con una multa, más cara cuanto más se mete. El modelo busca el equilibrio entre dos cosas que tiran en sentido contrario: una calle ancha y pocas multas.</p>
+      <p>Ahora los <strong class="svc">vectores de soporte</strong> son tanto los puntos que están en el bordillo como los que invaden la calle.</p>
+    </div>
+    <div>
+      <p><strong>C es el precio de cada multa.</strong> Con C pequeño las multas son baratas: el modelo prefiere una calle ancha aunque la invadan muchos puntos. Es más tolerante, más simple y más robusto, y generaliza mejor si los datos tienen ruido.</p>
+      <p>Con C grande las multas son caras: estrecha la calle tanto como haga falta para no cometer errores, y se acerca al margen duro, con su riesgo de overfitting.</p>
+      <p>Dicho con el vocabulario de otros modelos: un C pequeño equivale a <strong>más regularización</strong>.</p>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="fig"><canvas id="c-soft"></canvas><p class="cap">Iris versicolor (azul) y virginica (amarillo): dos especies que se solapan. Las variables se estandarizan antes de entrenar, como en el notebook de clase, y la frontera se dibuja en centímetros.</p></div>
+    <div class="side">
+      <label class="ctl"><span>C <output id="s-co"></output></span><input type="range" id="s-c" min="-3" max="3" step="0.05" value="0"></label>
+      <div class="seg" role="group" aria-label="Valores de ejemplo"><button class="btn" type="button" id="s-p1">C = 1</button><button class="btn" type="button" id="s-p100">C = 100</button></div>
+      <dl class="stats">
+        <div><dt>Vectores de soporte</dt><dd id="s-nsv">—</dd></div>
+        <div><dt>Dentro de la calle</dt><dd id="s-in">—</dd></div>
+        <div><dt>En el lado equivocado</dt><dd id="s-err">—</dd></div>
+        <div><dt>Precisión en entrenamiento</dt><dd id="s-acc">—</dd></div>
+      </dl>
+      <div class="bars">
+        <div class="bar"><span>Anchura de la calle</span><i id="s-bw"></i></div>
+        <div class="bar"><span>Multas por invadir</span><i class="v" id="s-bv"></i></div>
+      </div>
+    </div>
+  </div>
+  <details class="aula"><summary>Para la clase</summary><p>Pon C = 1 y luego C = 100, y pregunta qué modelo se comportará mejor con flores nuevas. El de C = 100 acierta algo más en entrenamiento, pero su calle es mucho más estrecha y depende de muy pocos puntos. Es un buen momento para recordar que la precisión en entrenamiento no es el objetivo.</p></details>
+</div></section>
+
+<!-- ===================== ESCALADO ===================== -->
+<section class="band" id="escalado"><div class="in">
+  <h2>Sin escalar, la variable con los números más grandes manda</h2>
+  <p class="lead">El SVM mide distancias. Si una variable va de 0 a 6 y otra de 0 a 90, cualquier distancia está dominada por la segunda, y el margen se calcula casi sólo en esa dirección.</p>
+  <div class="demo wide">
+    <div class="fig"><canvas id="c-raw"></canvas><p class="cap">Sin escalar: ejes en sus unidades originales.</p></div>
+    <div class="fig"><canvas id="c-sc"></canvas><p class="cap">Con StandardScaler: cada variable con media 0 y desviación típica 1.</p></div>
+    <div class="side">
+      <label class="ctl"><span>Multiplica x₁ por <output id="e-ko"></output></span><input type="range" id="e-k" min="-1" max="1.3" step="0.05" value="0"></label>
+      <p class="msg" id="sc-msg">—</p>
+      <p style="font-size:15px;color:#ccc;margin:0">Es como medir x₁ en otra unidad, por ejemplo metros en vez de centímetros. Mira qué modelo cambia y cuál no.</p>
+    </div>
+  </div>
+  <div class="cols">
+    <div>
+      <p>La estandarización (<code>StandardScaler</code>) resta a cada variable su media y la divide por su desviación típica. Así todas las variables pesan lo mismo en las distancias, y el modelo deja de depender de las unidades en que se midieron. Los cuatro puntos son el ejemplo del notebook de clase.</p>
+    </div>
+    <div>
+      <p><strong>Ojo con la fuga de datos:</strong> el escalador se ajusta sólo con los datos de entrenamiento y después se aplica, sin reajustar, a los de test. Lo más seguro es meter el escalado y el modelo en un <code>Pipeline</code>, que lo hace bien automáticamente, también dentro de la validación cruzada.</p>
+      <div class="code"><button class="btn copy" type="button">Copiar</button><pre><span class="k">from</span> sklearn.pipeline <span class="k">import</span> make_pipeline
+<span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+<span class="k">from</span> sklearn.svm <span class="k">import</span> SVC
+
+modelo = make_pipeline(StandardScaler(), SVC(kernel=<span class="s">"rbf"</span>))
+modelo.fit(X_train, y_train)      <span class="c"># el scaler sólo ve train</span>
+modelo.score(X_test, y_test)</pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===================== NO LINEAL ===================== -->
+<style>
+.pf{margin:16px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center}
+@media(max-width:800px){.pf{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(44px,7vw,80px);color:var(--red);line-height:1}
+.pfbars{display:grid;gap:10px;margin-top:10px}
+</style>
+<section class="band" id="no-lineal"><div class="in">
+  <h2>Cuando una recta no basta: crear variables nuevas</h2>
+  <p class="lead">Los SVC lineales funcionan muy bien con problemas lineales, pero en la vida real los problemas lineales son poco frecuentes. Una primera solución es añadir variables polinómicas (<em>feature expansion</em>).</p>
+  <div class="demo">
+    <div class="fig"><canvas id="c-lift1d"></canvas><p class="cap">Con el deslizador a cero, nueve puntos en una sola dimensión: ningún umbral separa los <span class="pos">amarillos</span> del centro de los <span class="neg">azules</span> de los extremos. Al añadir x₂ = x₁², los puntos suben a una parábola y una recta horizontal los separa.</p></div>
+    <div class="side">
+      <label class="ctl"><span>Añadir la variable x₂ = x₁² <output id="l-to"></output></span><input type="range" id="l-t" min="0" max="1" step="0.01" value="0"></label>
+      <button class="btn" type="button" id="l-play">Animar</button>
+      <p class="msg" id="l-msg">En 1D no existe ningún punto de corte que separe las clases.</p>
+      <p style="font-size:15px;color:#ccc;margin:0">Fíjate en que la recta del espacio 2D, vista de nuevo en 1D, son <strong>dos</strong> umbrales: la frontera ya no es lineal en el espacio original.</p>
+    </div>
+  </div>
+  <h3>El problema: el número de variables explota</h3>
+  <div class="pf card">
+    <div>
+      <label class="ctl"><span>Variables originales, n <output id="pf-no"></output></span><input type="range" id="pf-n" min="1" max="100" step="1" value="30"></label>
+      <label class="ctl"><span>Grado del polinomio, d <output id="pf-do"></output></span><input type="range" id="pf-d" min="1" max="6" step="1" value="3"></label>
+      <p style="font-size:15px;color:#ccc;margin:6px 0 0">Con n = 30 y d = 3 es el caso del dataset de cáncer de mama del notebook.</p>
+    </div>
+    <div>
+      <div class="big" id="pf-out">—</div>
+      <p style="margin:.3em 0 0">variables que crea <code>PolynomialFeatures</code>, contando el término constante.</p>
+      <div class="pfbars" id="pf-bars"></div>
+    </div>
+  </div>
+  <p>Funciona, pero tiene un coste: los modelos polinómicos no se adaptan bien a datasets complejos, añaden muchísima complejidad, se vuelven lentos y es fácil caer en el overfitting. ¿Y si pudiéramos obtener el beneficio de esas dimensiones extra <strong>sin calcularlas</strong>? Eso es exactamente lo que hace un kernel.</p>
+</div></section>
+
+<!-- ===================== TRUCO DEL KERNEL ===================== -->
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:18px 0;padding:0;list-style:none;counter-reset:st}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15.5px;counter-increment:st}
+.steps li::before{content:"Paso " counter(st);display:block;color:var(--red);font-size:14px;margin-bottom:2px}
+</style>
+<section class="band" id="truco"><div class="in">
+  <h2>El truco del kernel: un palacio 3D con el alquiler de un piso 2D</h2>
+  <div class="cols">
+    <div>
+      <p class="lead">Un kernel es una función matemática que calcula el resultado directamente en el espacio original (por ejemplo, 2D), pero ese resultado es idéntico al que obtendrías si hubieras hecho todo el viaje: subir los datos a 3D, calcular allí y volver.</p>
+      <p>En resumen: el kernel simula un espacio de más dimensiones sin obligar al ordenador a transformar los datos. Es como tener los beneficios de vivir en un palacio 3D pagando el alquiler de un piso 2D.</p>
+    </div>
+    <div>
+      <p><strong>¿Por qué funciona?</strong> Para dibujar la frontera, el SVM no necesita las coordenadas de los puntos: sólo necesita saber <strong>cuánto se parecen entre sí</strong>, de dos en dos. Un kernel es una función que calcula ese parecido como si los puntos ya estuvieran en el espacio de más dimensiones, pero sin llevarlos allí.</p>
+      <p>Con el kernel RBF ese espacio tendría incluso <strong>infinitas</strong> dimensiones: imposible de construir a mano, pero el kernel calcula el parecido sin ningún problema.</p>
+    </div>
+  </div>
+  <ol class="steps">
+    <li>En 2D, un círculo de puntos amarillos rodeado de puntos azules: ninguna recta los separa.</li>
+    <li>Añadimos una tercera coordenada, z = x₁² + x₂²: los puntos suben por un paraboloide, los del centro poco y los de fuera mucho.</li>
+    <li>En 3D, un plano separa las dos clases. Es un SVM lineal de verdad entrenado sobre (x₁, x₂, z).</li>
+    <li>El corte del plano con el paraboloide, proyectado al suelo, es una circunferencia: la frontera no lineal en 2D.</li>
+  </ol>
+  <div class="demo wide">
+    <div class="fig"><canvas id="c-trick2d"></canvas><p class="cap">El espacio original (2D). La curva roja es la frontera que resulta del plano de la derecha.</p></div>
+    <div class="fig"><div class="v3d" id="v-trick"></div><p class="cap">El espacio transformado (3D). Arrastra para girar.</p></div>
+    <div class="side">
+      <label class="ctl"><span>Elevación de los puntos <output id="t-lifto"></output></span><input type="range" id="t-lift" min="0" max="1" step="0.01" value="0"></label>
+      <button class="btn" type="button" id="t-play">Elevar los datos</button>
+      <label class="chk"><input type="checkbox" id="t-surf" checked>Mostrar el paraboloide</label>
+      <label class="chk"><input type="checkbox" id="t-plane" checked>Mostrar el plano del SVM</label>
+      <label class="ctl"><span>Ruido de los datos <output id="t-noiseo"></output></span><input type="range" id="t-noise" min="0" max="0.25" step="0.01" value="0.08"></label>
+      <button class="btn" type="button" id="t-new">Nuevos datos</button>
+    </div>
+  </div>
+
+  <p>En la vista 3D hemos construido la tercera coordenada a mano para que se vea. Con un kernel, el SVM llega al mismo resultado sin calcularla nunca: ése es el truco.</p>
+</div></section>
+
+<!-- ===================== KERNELS ===================== -->
+<style>
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:20px 0}
+.kgrid .card h4{color:var(--red);font-size:24px;font-weight:400}.kgrid .eq{font-size:18px}
+.kgrid ul{padding-left:1.1em;margin:.4em 0 0}.kgrid li{margin:.25em 0}
+</style>
+<section class="band" id="kernels"><div class="in">
+  <h2>Tres kernels, tres formas de medir el parecido</h2>
+  <p class="lead">El kernel define cómo se mide el parecido entre dos puntos. Elegir kernel es elegir qué forma de frontera puede dibujar el modelo. Estos son los tres que más se usan en scikit-learn.</p>
+  <div class="kgrid">
+    <div class="card"><h4>Lineal</h4><code>kernel="linear"</code>
+      <p>Asume que los datos ya se pueden separar con una línea recta (o un hiperplano). No transforma nada.</p>
+      <ul><li><strong>Parámetros:</strong> sólo C.</li><li><strong>Cuándo:</strong> muchas variables (texto, genómica), datos casi separables, o como primera prueba. Es rápido e interpretable: <code>coef_</code> da el peso de cada variable.</li></ul></div>
+    <div class="card"><h4>Polinómico</h4><code>kernel="poly"</code>
+      <p>Equivale a trabajar con todas las combinaciones de variables hasta un grado: cuadrados, cubos y productos entre variables. La frontera puede ser una curva o una parábola.</p>
+      <ul><li><strong>Parámetros:</strong> <code>degree</code> (el grado), <code>coef0</code> (cuánto pesan los términos simples frente a los de grado alto), <code>gamma</code> y C.</li><li><strong>Cuándo:</strong> interacciones entre variables de un orden conocido. Con grados altos se vuelve inestable.</li></ul></div>
+    <div class="card"><h4>RBF o gaussiano</h4><code>kernel="rbf"</code>
+      <p>Mide la cercanía: el parecido es máximo si los puntos coinciden y cae hacia cero al alejarse. Conceptualmente proyecta los datos a un espacio de infinitas dimensiones.</p>
+      <ul><li><strong>Parámetros:</strong> <code>gamma</code> (el alcance de cada punto) y C.</li><li><strong>Cuándo:</strong> la opción por defecto en scikit-learn y la más versátil cuando no sabes qué forma tiene la frontera.</li></ul></div>
+  </div>
+  <h3>La intuición del RBF: una campana sobre cada punto</h3>
+  <p>Coloca un punto de referencia (en rojo) y mide el parecido de cada dato con él usando el kernel RBF. Ese parecido es una nueva coordenada z: los datos cercanos suben a la cima de la campana y los lejanos se quedan abajo. Con la referencia en el centro de los círculos, un plano horizontal ya separa las dos clases.</p>
+  <div class="demo wide">
+    <div class="fig"><canvas id="c-bell2d"></canvas><p class="cap">Arrastra el punto de referencia rojo. La circunferencia roja es donde la campana corta el plano.</p></div>
+    <div class="fig"><div class="v3d" id="v-bell"></div><p class="cap">La altura de cada punto es su parecido con la referencia. Arrastra para girar.</p></div>
+    <div class="side">
+      <label class="ctl"><span>γ (gamma) <output id="b-go"></output></span><input type="range" id="b-g" min="-1" max="1.5" step="0.02" value="0.3"></label>
+      <label class="ctl"><span>Altura del plano de corte <output id="b-ho"></output></span><input type="range" id="b-h" min="0.02" max="0.98" step="0.01" value="0.5"></label>
+      <dl class="stats"><div><dt>Precisión con este corte</dt><dd id="b-acc">—</dd></div></dl>
+      <p style="font-size:15px;color:#ccc;margin:0">Con γ pequeño la campana es ancha y «ve» lejos; con γ grande es una aguja que sólo ve a sus vecinos inmediatos.</p>
+    </div>
+  </div>
+  <p>Un SVM con kernel RBF hace esto mismo a lo grande: coloca una campana sobre <strong>cada vector de soporte</strong>, hacia arriba para una clase y hacia abajo para la otra, y las suma. El resultado es un paisaje de montañas y valles, y la frontera es la línea donde ese paisaje cruza el nivel del mar. Lo puedes ver en el laboratorio.</p>
+</div></section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<style>
+#laboratorio .demo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){#laboratorio .demo{grid-template-columns:minmax(0,1fr)}}
+.labctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:-10px}
+.labctl .full{grid-column:1/-1}
+.off{opacity:.35;pointer-events:none}
+</style>
+<section class="band" id="laboratorio"><div class="in">
+  <h2>Laboratorio: entrena un SVM y mira su paisaje de decisión en 3D</h2>
+  <p class="lead">A la izquierda, los datos y la frontera en 2D. A la derecha, la puntuación que el modelo da a cada zona, dibujada como un relieve: por encima del plano gris predice amarillo y por debajo azul. La frontera es la línea de costa donde el relieve corta ese plano.</p>
+  <div class="demo">
+    <div class="fig"><canvas id="c-lab"></canvas><p class="cap" id="lab-cap">Haz clic en el gráfico para añadir puntos de la clase elegida. Los anillos rojos son vectores de soporte.</p></div>
+    <div class="fig"><div class="v3d" id="v-lab"></div><p class="cap">Las esferas son los datos de entrenamiento, situadas a la altura de su puntuación. Las rojas son vectores de soporte.</p></div>
+  </div>
+  <div class="labctl">
+    <div class="full"><p class="lbl">Ejemplos preparados</p><div class="seg" id="lab-presets" role="group" aria-label="Ejemplos">
+      <button type="button" data-v="lin">Lineal sobre dos nubes</button><button type="button" data-v="poly">Polinómico d=3, r=1, C=5 sobre lunas</button><button type="button" data-v="poly10">Polinómico d=10, r=100</button><button type="button" data-v="rbf">RBF γ=1 sobre círculos</button><button type="button" data-v="over">RBF con γ=50: overfitting</button><button type="button" data-v="xor">XOR con lineal: imposible</button>
+    </div></div>
+    <div><p class="lbl">Datos</p><div class="seg" id="lab-data" role="group" aria-label="Conjunto de datos">
+      <button type="button" data-v="blobs">Dos nubes</button><button type="button" data-v="moons" aria-pressed="true">Lunas</button><button type="button" data-v="circles">Círculos</button><button type="button" data-v="xor">XOR</button><button type="button" data-v="spiral">Espirales</button>
+    </div></div>
+    <div>
+      <label class="ctl"><span>Ruido <output id="lab-noiseo"></output></span><input type="range" id="lab-noise" min="0" max="0.5" step="0.01" value="0.2"></label>
+      <label class="ctl"><span>Puntos de entrenamiento <output id="lab-no"></output></span><input type="range" id="lab-n" min="20" max="300" step="10" value="120"></label>
+    </div>
+    <div><p class="lbl">Kernel</p><div class="seg" id="lab-kernel" role="group" aria-label="Kernel">
+      <button type="button" data-v="linear">Lineal</button><button type="button" data-v="poly">Polinómico</button><button type="button" data-v="rbf" aria-pressed="true">RBF</button>
+    </div></div>
+    <div>
+      <label class="ctl"><span>C <output id="lab-co"></output></span><input type="range" id="lab-c" min="-2" max="3" step="0.05" value="0"></label>
+      <label class="ctl" id="lab-gw"><span>γ (gamma) <output id="lab-go"></output></span><input type="range" id="lab-g" min="-2" max="2" step="0.05" value="0"></label>
+    </div>
+    <div id="lab-polyw">
+      <label class="ctl"><span>Grado, d <output id="lab-dego"></output></span><input type="range" id="lab-deg" min="1" max="10" step="1" value="3"></label>
+      <label class="ctl"><span>coef0, r <output id="lab-ro"></output></span><input type="range" id="lab-r" min="0" max="100" step="0.5" value="1"></label>
+    </div>
+    <div>
+      <p class="lbl">Al hacer clic se añade</p><div class="seg" id="lab-add" role="group" aria-label="Clase al hacer clic"><button type="button" data-v="1" aria-pressed="true">Clase amarilla</button><button type="button" data-v="-1">Clase azul</button></div>
+      <label class="chk"><input type="checkbox" id="lab-test">Mostrar los puntos de test (huecos)</label>
+      <label class="chk"><input type="checkbox" id="lab-scale">γ = "scale" (el valor por defecto)</label>
+    </div>
+    <div class="full" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button" id="lab-regen">Nuevos datos</button><button class="btn" type="button" id="lab-clear">Vaciar y dibujar a mano</button></div>
+    <dl class="stats full">
+      <div><dt>Precisión en entrenamiento</dt><dd id="lab-acc">—</dd></div>
+      <div><dt>Precisión en test</dt><dd id="lab-tacc">—</dd></div>
+      <div><dt>Vectores de soporte</dt><dd id="lab-nsv">—</dd></div>
+      <div><dt>Tiempo de entrenamiento</dt><dd id="lab-ms">—</dd></div>
+    </dl>
+    <p class="msg full" id="lab-msg">—</p>
+  </div>
+  <div class="cols">
+    <div><h4>Cómo leer el paisaje</h4><p>Con kernel <strong>lineal</strong> el paisaje es un plano inclinado: su corte con el plano gris sólo puede ser una recta. Con el <strong>polinómico</strong> la superficie se curva. Con el <strong>RBF</strong> aparecen colinas amarillas y valles azules alrededor de los vectores de soporte.</p></div>
+    <div><h4>Qué probar</h4><p>Sube γ con el RBF y mira cómo las colinas se convierten en agujas: la precisión en entrenamiento llega al 100 % mientras la de test cae. Baja C y la superficie se aplana, la calle se ensancha y aparecen más vectores de soporte.</p></div>
+  </div>
+</div></section>
+
+<!-- ===================== PARÁMETROS ===================== -->
+<style>
+.cgwrap{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.cgwrap .hd{font-size:14.5px;color:#ddd;text-align:center}.cgwrap .rh{font-size:14.5px;color:#ddd;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.cgcell{position:relative}.cgcell canvas{display:block;border-radius:8px}.cgcell span{position:absolute;left:6px;bottom:5px;font-size:12.5px;background:rgba(0,0,0,.75);padding:1px 6px;border-radius:6px;color:#ddd}
+.chart svg{display:block;width:100%;height:auto}
+.paramrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;margin:26px 0;align-items:start}
+@media(max-width:900px){.paramrow{grid-template-columns:minmax(0,1fr)}}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font-size:14px;text-align:center;max-width:320px}.cm div{background:#0d0d0d;border:1px solid var(--line);border-radius:6px;padding:6px}.cm .h{background:none;border:0;color:var(--mute)}.cm .ok{color:#fff;font-size:19px}.cm .ko{color:var(--red);font-size:19px}
+</style>
+<section class="band" id="parametros"><div class="in">
+  <h2>Parámetros de SVC: qué hace cada uno y cómo se nota</h2>
+  <div class="paramrow" style="margin-top:0">
+    <div>
+      <p class="lead">Estos son los parámetros que vas a tocar casi siempre. Los más importantes, con diferencia, son <code>kernel</code>, <code>C</code> y <code>gamma</code>.</p>
+      <ul>
+        <li><strong>kernel:</strong> la función que mide la similitud entre los puntos y, con ella, la forma de la frontera.</li>
+        <li><strong>C:</strong> la tolerancia del modelo a los errores de clasificación. Con un C muy alto el modelo es muy estricto y estrecha el margen tanto como haga falta.</li>
+        <li><strong>gamma:</strong> hasta dónde llega la influencia de un solo vector de soporte; si el modelo se fija sólo en los puntos más cercanos o tiene una visión más global. Afecta a los kernels RBF, polinómico y sigmoide, no al lineal.</li>
+        <li><strong>probability:</strong> si es True, calibra probabilidades con el método de Platt para poder usar <code>.predict_proba()</code>.</li>
+        <li><strong>class_weight:</strong> con <code>"balanced"</code>, el algoritmo penaliza más los errores en la clase minoritaria para que no sea ignorada.</li>
+      </ul>
+    </div>
+    <div class="code"><button class="btn copy" type="button">Copiar</button><pre>modelo_svm = SVC(
+    kernel=<span class="s">"rbf"</span>,
+    C=<span class="n">1.0</span>,
+    gamma=<span class="s">"scale"</span>,       <span class="c"># 1 / (n_features * X.var())</span>
+    probability=<span class="k">True</span>,
+    class_weight=<span class="k">None</span>,    <span class="c"># o "balanced"</span>
+    random_state=<span class="n">42</span>      <span class="c"># sólo afecta a probability</span>
+)</pre></div>
+  </div>
+
+  <h3>C y gamma juntos: nueve modelos sobre los mismos datos</h3>
+  <p>Cada miniatura es un SVM con kernel RBF entrenado con una combinación distinta. Abajo de cada una, la precisión en entrenamiento y en test (puntos que el modelo no ha visto). Fíjate en la esquina inferior derecha: frontera retorcida, entrenamiento perfecto y test peor. Eso es overfitting.</p>
+  <div class="card"><div class="cgwrap" id="cg-grid"></div></div>
+
+  <div class="paramrow">
+    <div>
+      <h3 style="margin-top:0">La curva de validación</h3>
+      <p>Mueve un único parámetro de muy pequeño a muy grande y mide la precisión en entrenamiento y en test. Las dos curvas cuentan la historia completa:</p>
+      <ul>
+        <li><strong>Zona izquierda (subajuste):</strong> el modelo es demasiado simple; falla en entrenamiento y en test.</li>
+        <li><strong>Zona derecha (sobreajuste):</strong> el entrenamiento sigue subiendo, pero el test baja. El hueco entre ambas curvas es la memorización.</li>
+        <li><strong>El punto óptimo</strong> está donde el test es máximo. GridSearchCV hace esto automáticamente con validación cruzada.</li>
+      </ul>
+      <div class="seg" id="vc-param" role="group" aria-label="Parámetro"><button type="button" data-v="gamma" aria-pressed="true">Variar γ (C = 1)</button><button type="button" data-v="C">Variar C (γ = 1)</button></div>
+    </div>
+    <div class="chart card"><svg id="vc-svg" viewBox="0 0 640 360" role="img" aria-label="Curva de validación"></svg></div>
+  </div>
+
+  <div class="paramrow">
+    <div>
+      <h3 style="margin-top:0">probability=True: de distancias a probabilidades</h3>
+      <p>Un SVM no da probabilidades: da una puntuación, que es la distancia a la frontera con un signo según el lado. Con <code>probability=True</code>, scikit-learn ajusta una curva en forma de S (la <strong>calibración de Platt</strong>) que convierte esa puntuación en una probabilidad entre 0 y 100 %.</p>
+      <p>Tiene tres consecuencias prácticas:</p>
+      <ul>
+        <li>Es <strong>más lento</strong>: scikit-learn ajusta A y B con una validación cruzada interna de 5 particiones.</li>
+        <li>Puede haber casos raros en que <code>predict_proba</code> dé más del 50 % a una clase y <code>predict</code> elija la otra.</li>
+        <li>Si sólo necesitas ordenar casos (curva ROC, AUC), usa <code>decision_function</code>: es gratis y suficiente.</li>
+      </ul>
+    </div>
+    <div class="chart card"><svg id="pl-svg" viewBox="0 0 640 360" role="img" aria-label="Sigmoide de Platt"></svg><p class="cap" id="pl-cap">—</p></div>
+  </div>
+
+  <div class="paramrow">
+    <div>
+      <h3 style="margin-top:0">class_weight: que la clase minoritaria no sea ignorada</h3>
+      <p>Con clases desequilibradas, al modelo le sale barato sacrificar la clase pequeña: son pocos errores. <code>class_weight</code> sube el precio de los errores de una clase. Con <code>"balanced"</code>, cada clase pesa en proporción inversa a su tamaño, así que un error en la clase pequeña cuesta mucho más.</p>
+      <p>En medicina esto importa: en el dataset de cáncer de mama del notebook hay 212 tumores malignos y 357 benignos, y dejar escapar un maligno es mucho más grave que una falsa alarma.</p>
+      <div class="seg" id="cw-mode" role="group" aria-label="class_weight"><button type="button" data-v="none" aria-pressed="true">class_weight=None</button><button type="button" data-v="balanced">class_weight="balanced"</button></div>
+      <h4 style="margin-top:16px">Matriz de confusión (test)</h4>
+      <div class="cm" id="cw-cm"></div>
+    </div>
+    <div class="fig card"><canvas id="c-cw"></canvas><p class="cap">160 puntos <span class="neg">azules</span> (clase mayoritaria) frente a 20 <span class="pos">amarillos</span> (minoritaria), con solapamiento. Kernel RBF, C = 1.</p>
+      <dl class="stats" style="margin-top:10px"><div><dt>Recall de la clase minoritaria</dt><dd id="cw-rmin">—</dd></div><div><dt>Recall de la mayoritaria</dt><dd id="cw-rmaj">—</dd></div></dl></div>
+  </div>
+</div></section>
+
+<!-- ===================== SVR ===================== -->
+<section class="band" id="svr"><div class="in">
+  <h2>Support Vector Regression: meter el máximo de puntos dentro de la calle</h2>
+  <div class="cols">
+    <div>
+      <p class="lead">También podemos usar SVM para regresión. Pero el objetivo es el inverso que en clasificación: en vez de dejar la calle <strong>vacía</strong> entre dos clases, la SVR busca una calle que <strong>abarque la mayor cantidad de muestras</strong> posible.</p>
+      <p>La calle es un tubo de anchura ε a cada lado de la predicción. Los puntos que caen <strong>dentro del tubo no tienen ninguna penalización</strong>: se consideran aciertos. Sólo los que se salen pagan, en proporción a lo que se salen. Por eso se llama pérdida ε-insensible.</p>
+    </div>
+    <div>
+      <ul>
+        <li><strong>epsilon (ε):</strong> la anchura de la calle. Un ε grande tolera más desviación, usa menos vectores de soporte y da un modelo más simple. Un ε muy pequeño hace que casi todos los puntos cuenten y el modelo se vuelve más sensible al ruido.</li>
+        <li><strong>C:</strong> cuánto se penaliza a los puntos que se salen de la calle. C grande persigue a cada punto; C pequeño prefiere una función más suave aunque se le escapen puntos.</li>
+        <li><strong>Vectores de soporte:</strong> los puntos en el borde o fuera del tubo. Los de dentro no influyen.</li>
+        <li><strong>Kernels:</strong> igual que en clasificación, permiten ajustar relaciones no lineales.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="fig"><canvas id="c-svr"></canvas><p class="cap">Haz clic para añadir puntos. La línea blanca es la predicción; las discontinuas, los bordes del tubo; los anillos rojos, los vectores de soporte.</p></div>
+    <div class="side">
+      <div><p class="lbl">Ejemplos del temario</p><div class="seg" id="svr-presets" role="group" aria-label="Ejemplos"><button type="button" data-v="e15">Lineal, ε = 1,5</button><button type="button" data-v="e05">Lineal, ε = 0,5</button><button type="button" data-v="p100">Poli d=2, C=100</button><button type="button" data-v="p001">Poli d=2, C=0,01</button></div></div>
+      <div><p class="lbl">Datos</p><div class="seg" id="svr-data" role="group" aria-label="Datos"><button type="button" data-v="lin" aria-pressed="true">Lineal</button><button type="button" data-v="quad">Cuadrática</button><button type="button" data-v="sin">Seno</button></div></div>
+      <div><p class="lbl">Kernel</p><div class="seg" id="svr-kernel" role="group" aria-label="Kernel"><button type="button" data-v="linear" aria-pressed="true">Lineal</button><button type="button" data-v="poly">Polinómico</button><button type="button" data-v="rbf">RBF</button></div></div>
+      <label class="ctl"><span>ε (epsilon) <output id="svr-epso"></output></span><input type="range" id="svr-eps" min="0" max="2" step="0.01" value="1.5"></label>
+      <label class="ctl"><span>C <output id="svr-co"></output></span><input type="range" id="svr-c" min="-2" max="3" step="0.05" value="0"></label>
+      <label class="ctl" id="svr-gw"><span>γ (gamma) <output id="svr-go"></output></span><input type="range" id="svr-g" min="-1" max="2" step="0.05" value="0.3"></label>
+      <label class="ctl" id="svr-dw"><span>Grado, d <output id="svr-dego"></output></span><input type="range" id="svr-deg" min="1" max="5" step="1" value="2"></label>
+      <dl class="stats"><div><dt>Vectores de soporte</dt><dd id="svr-nsv">—</dd></div><div><dt>Dentro del tubo</dt><dd id="svr-in">—</dd></div><div><dt>Error absoluto medio</dt><dd id="svr-mae">—</dd></div></dl>
+    </div>
+  </div>
+  <div class="paramrow">
+    <div class="chart card"><svg id="svr-loss" viewBox="0 0 640 300" role="img" aria-label="Pérdida epsilon-insensible frente a pérdida cuadrática"></svg></div>
+    <div>
+      <h3 style="margin-top:0">La pérdida ε-insensible</h3>
+      <p>La gráfica muestra cuánto paga un punto según lo lejos que quede de la predicción. La regresión lineal clásica (gris) cobra por cualquier error, por pequeño que sea, y los errores grandes le cuestan muchísimo. La SVR (roja) no cobra nada mientras el error sea menor que ε, y a partir de ahí cobra en línea recta. Por eso los outliers le pesan menos.</p>
+      <p>Una advertencia práctica: ε está en las mismas unidades que <i>y</i>. Si predices precios en euros, ε = 0,1 no significa lo mismo que si predices en miles de euros. Conviene escalar también la variable objetivo o elegir ε a partir de su desviación típica.</p>
+      <div class="code"><button class="btn copy" type="button">Copiar</button><pre><span class="k">from</span> sklearn.svm <span class="k">import</span> SVR
+
+model_svr = SVR(
+    kernel=<span class="s">'rbf'</span>,
+    C=<span class="n">10.0</span>,
+    epsilon=<span class="n">0.1</span>,
+    gamma=<span class="s">'scale'</span>
+)</pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===================== SKLEARN ===================== -->
+<style>
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;padding:0;list-style:none}
+.flow li{flex:1 1 170px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15.5px;position:relative}
+.flow li b{display:block;color:var(--red);font-weight:400;font-size:19px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:16px 0}
+.res div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.res b{display:block;font-size:32px;font-weight:400;color:#fff;line-height:1.1}.res span{font-size:14.5px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:400}td code{white-space:nowrap}
+</style>
+<section class="band" id="sklearn"><div class="in">
+  <h2>De la teoría al código: el flujo completo en scikit-learn</h2>
+  <ul class="flow">
+    <li><b>Dividir</b>train_test_split antes de tocar nada.</li>
+    <li><b>Escalar</b>StandardScaler, ajustado sólo con train.</li>
+    <li><b>Modelo base</b>SVC con kernel RBF y valores por defecto.</li>
+    <li><b>Buscar</b>GridSearchCV sobre kernel, C y gamma.</li>
+    <li><b>Evaluar</b>Una sola vez en test: informe y matriz de confusión.</li>
+  </ul>
+  <p>Es el flujo del notebook de clase con el dataset <em>Wisconsin Breast Cancer</em> (569 tumores, 30 variables, 212 malignos y 357 benignos). Estos son sus resultados:</p>
+  <div class="res">
+    <div><b>97,66 %</b><span>precisión en test del modelo base (RBF, C = 1); 98,74 % en entrenamiento</span></div>
+    <div><b>97</b><span>vectores de soporte de 398 puntos de entrenamiento (49 malignos y 48 benignos)</span></div>
+    <div><b>C = 0,1, lineal</b><span>mejor combinación de GridSearchCV, con 97,48 % en validación cruzada</span></div>
+    <div><b>0,97 y 0,99</b><span>recall en test de malignos y benignos con el modelo optimizado</span></div>
+  </div>
+  <p>Que gane el kernel lineal no es raro: con 30 variables bien elegidas los datos ya son casi separables con un hiperplano, y el modelo más simple que funciona es el que mejor generaliza.</p>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Una rejilla de búsqueda bien hecha</h3>
+      <p>gamma no afecta al kernel lineal. Si lo metes en la misma rejilla, GridSearchCV entrena muchas combinaciones repetidas. Mejor una lista de rejillas, una por kernel, y todo dentro de un Pipeline para que el escalado se ajuste en cada partición:</p>
+      <div class="code"><button class="btn copy" type="button">Copiar</button><pre><span class="k">from</span> sklearn.pipeline <span class="k">import</span> Pipeline
+<span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> GridSearchCV
+<span class="k">from</span> sklearn.svm <span class="k">import</span> SVC
+
+pipe = Pipeline([
+    (<span class="s">"scaler"</span>, StandardScaler()),
+    (<span class="s">"svc"</span>, SVC()),
+])
+
+param_grid = [
+    {<span class="s">"svc__kernel"</span>: [<span class="s">"linear"</span>],
+     <span class="s">"svc__C"</span>: [<span class="n">0.01</span>, <span class="n">0.1</span>, <span class="n">1</span>, <span class="n">10</span>, <span class="n">100</span>]},
+    {<span class="s">"svc__kernel"</span>: [<span class="s">"rbf"</span>],
+     <span class="s">"svc__C"</span>: [<span class="n">0.1</span>, <span class="n">1</span>, <span class="n">10</span>, <span class="n">100</span>],
+     <span class="s">"svc__gamma"</span>: [<span class="s">"scale"</span>, <span class="n">0.001</span>, <span class="n">0.01</span>, <span class="n">0.1</span>, <span class="n">1</span>]},
+]
+
+grid = GridSearchCV(pipe, param_grid, cv=<span class="n">5</span>, scoring=<span class="s">"recall"</span>, n_jobs=-<span class="n">1</span>)
+grid.fit(X_train, y_train)     <span class="c"># X sin escalar: el pipeline escala</span>
+print(grid.best_params_, grid.best_score_)</pre></div>
+      <p style="font-size:15.5px">Para la métrica: <code>scoring="recall"</code> mide el recall de la clase etiquetada como 1. En <code>load_breast_cancer</code> el 1 es «benigno», así que, si lo que importa es no dejar escapar malignos, hay que invertir la etiqueta o usar un scorer para la clase 0.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Qué hay dentro de un SVC entrenado</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Atributo</th><th>Qué contiene</th></tr></thead>
+        <tbody>
+          <tr><td><code>support_</code></td><td>Índices de los vectores de soporte en el conjunto de entrenamiento.</td></tr>
+          <tr><td><code>support_vectors_</code></td><td>Sus coordenadas, ya escaladas si escalaste antes.</td></tr>
+          <tr><td><code>n_support_</code></td><td>Cuántos vectores de soporte hay de cada clase.</td></tr>
+          <tr><td><code>dual_coef_</code></td><td>El peso de cada vector de soporte en la decisión.</td></tr>
+          <tr><td><code>intercept_</code></td><td>El término independiente de la frontera.</td></tr>
+          <tr><td><code>coef_</code></td><td>El peso de cada variable. Sólo con kernel lineal.</td></tr>
+          <tr><td><code>decision_function(X)</code></td><td>La puntuación de cada punto: su distancia a la frontera, con signo según el lado.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>¿SVC, LinearSVC o SGDClassifier?</h3>
+      <ul>
+        <li><strong>SVC:</strong> cualquier kernel. Su entrenamiento crece al menos con el cuadrado del número de muestras: va bien hasta unas decenas de miles.</li>
+        <li><strong>LinearSVC:</strong> sólo lineal, pero mucho más rápido con muchos datos. Por defecto usa la pérdida <code>squared_hinge</code> y no expone vectores de soporte.</li>
+        <li><strong>SGDClassifier(loss="hinge"):</strong> un SVM lineal entrenado por descenso de gradiente, para millones de filas o datos que no caben en memoria.</li>
+        <li><strong>Kernel con muchos datos:</strong> aproxima el kernel con <code>Nystroem</code> o <code>RBFSampler</code> y entrena un modelo lineal encima.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===================== VENTAJAS ===================== -->
+<style>
+.vd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.vd ol{margin:0;padding-left:1.3em}.vd li{margin:.6em 0}.vd h3{color:var(--red);font-weight:400;font-size:34px;margin:0 0 .3em}
+</style>
+<section class="band" id="balance"><div class="in">
+  <h2>Ventajas y desventajas</h2>
+  <div class="vd">
+    <div class="card"><h3>Ventajas</h3><ol>
+      <li><strong>Eficaz en espacios de muchas dimensiones</strong>, incluso cuando hay más variables que muestras (con la regularización adecuada).</li>
+      <li><strong>Eficiente en memoria y en predicción:</strong> sólo necesita los vectores de soporte, no todo el conjunto de entrenamiento.</li>
+      <li><strong>Versátil:</strong> un kernel distinto para cada tipo de problema.</li>
+      <li><strong>Clasificación y regresión</strong> con la misma idea.</li>
+      <li><strong>Robusto frente al overfitting</strong> gracias al margen y a la regularización que controla C.</li>
+      <li><strong>Robusto frente a outliers</strong> con margen blando (C moderado). Con margen duro es justo al revés.</li>
+    </ol></div>
+    <div class="card"><h3>Desventajas</h3><ol>
+      <li><strong>Riesgo si hay muchas más variables que muestras:</strong> elegir bien el kernel y la regularización se vuelve crítico para no sobreajustar.</li>
+      <li><strong>Hay que probar muchas combinaciones</strong> de kernels e hiperparámetros para llegar al modelo óptimo, y cada una cuesta un entrenamiento.</li>
+      <li><strong>Es una caja negra</strong> con kernels no lineales: no hay coeficientes que interpretar. Con kernel lineal sí.</li>
+      <li><strong>Escala mal con muchas muestras:</strong> el entrenamiento se vuelve impracticable más allá de unas decenas de miles de filas.</li>
+      <li><strong>No da probabilidades de serie:</strong> hay que calibrarlas, con coste extra.</li>
+      <li><strong>Exige escalar</strong> las variables antes de entrenar.</li>
+    </ol></div>
+  </div>
+</div></section>
+
+<!-- ===================== CHULETA ===================== -->
+<section class="band" id="chuleta"><div class="in">
+  <h2>Chuleta para tener a mano</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Parámetro</th><th>Qué controla</th><th>Valor pequeño</th><th>Valor grande</th><th>Rejilla típica</th></tr></thead>
+    <tbody>
+      <tr><td><code>C</code></td><td>Precio de cada error o violación del margen</td><td>Calle ancha, más tolerante, modelo simple (riesgo de subajuste)</td><td>Calle estrecha, estricto (riesgo de sobreajuste)</td><td>0,01 · 0,1 · 1 · 10 · 100</td></tr>
+      <tr><td><code>gamma</code></td><td>Alcance de cada vector de soporte (RBF, poly)</td><td>Visión global, frontera suave</td><td>Visión local, frontera retorcida</td><td>"scale" · 0,001 · 0,01 · 0,1 · 1</td></tr>
+      <tr><td><code>degree</code></td><td>Grado del kernel polinómico</td><td>Curvas suaves</td><td>Curvas complejas e inestables</td><td>2 · 3 · 4</td></tr>
+      <tr><td><code>coef0</code></td><td>Peso de los términos de grado bajo (poly)</td><td>Dominan los términos de grado alto</td><td>Más peso a los términos simples</td><td>0 · 1</td></tr>
+      <tr><td><code>epsilon</code></td><td>Anchura del tubo en SVR, en unidades de y</td><td>Casi todos los puntos cuentan</td><td>Modelo más simple, menos vectores de soporte</td><td>Fracción de la desviación típica de y</td></tr>
+      <tr><td><code>class_weight</code></td><td>Multiplica C en cada clase</td><td colspan="2">None: todas igual · "balanced": inverso a la frecuencia de la clase</td><td>None · "balanced"</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card"><h4>Antes de entrenar</h4><p>Escala siempre (Pipeline con StandardScaler). Empieza con <code>SVC()</code> por defecto, RBF con gamma="scale", y compáralo con un kernel lineal.</p></div>
+    <div class="card"><h4>Al ajustar</h4><p>Busca C y gamma en escala logarítmica con GridSearchCV. Si el mejor valor cae en el borde de la rejilla, amplíala hacia ese lado.</p></div>
+    <div class="card"><h4>Al diagnosticar</h4><p>Train alto y test bajo: baja C o gamma. Los dos bajos: sube C o gamma, o cambia de kernel. Más de la mitad de los puntos como vectores de soporte: el modelo duda mucho.</p></div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-block:28px;color:#8a8a8a;font-size:14.5px">
+  <div class="in">
+    <p style="max-width:none;margin:0">Bootcamp de Data Science · Support Vector Machines. Datos: Iris (Fisher, 1936) y conjuntos sintéticos generados en el navegador. Los modelos se entrenan con una implementación en JavaScript del algoritmo SMO de libsvm, la misma familia de algoritmos que usa <code>sklearn.svm.SVC</code>.</p>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- Solver SVM (SMO al estilo libsvm, la base de scikit-learn) ---------- */
+const SVM = (() => {
+  const TAU = 1e-12;
+
+  function dot(a, b) { let s = 0; for (let k = 0; k < a.length; k++) s += a[k] * b[k]; return s; }
+  function sqdist(a, b) { let s = 0; for (let k = 0; k < a.length; k++) { const d = a[k] - b[k]; s += d * d; } return s; }
+
+  // gamma="scale" de scikit-learn: 1 / (n_features * X.var())
+  function gammaScale(X) {
+    const d = X[0].length; let n = 0, s = 0, s2 = 0;
+    for (const r of X) for (const v of r) { n++; s += v; s2 += v * v; }
+    const m = s / n, v = s2 / n - m * m;
+    return v > 0 ? 1 / (d * v) : 1;
+  }
+
+  function kernel(p) {
+    const g = p.gamma, r = p.coef0 || 0, d = p.degree || 3;
+    if (p.kernel === 'linear') return dot;
+    if (p.kernel === 'poly') return (a, b) => Math.pow(g * dot(a, b) + r, d);
+    if (p.kernel === 'rbf') return (a, b) => Math.exp(-g * sqdist(a, b));
+    throw new Error('kernel desconocido');
+  }
+
+  // Resuelve  min 1/2 a'Qa + p'a   s.a.  y'a = 0,  0 <= a_i <= C_i
+  // Selección de pares de segundo orden (WSS2 de Fan, Chen y Lin, 2005), sin shrinking.
+  function solve(l, Qrow, QD, p, y, Cv, eps, maxIter) {
+    const a = new Float64Array(l), G = Float64Array.from(p);
+    let it = 0, converged = false;
+    const up = i => a[i] >= Cv[i], low = i => a[i] <= 0;
+    while (it < maxIter) {
+      let Gmax = -Infinity, ii = -1;
+      for (let t = 0; t < l; t++) {
+        if (y[t] === 1) { if (!up(t) && -G[t] >= Gmax) { Gmax = -G[t]; ii = t; } }
+        else if (!low(t) && G[t] >= Gmax) { Gmax = G[t]; ii = t; }
+      }
+      let Gmax2 = -Infinity, jj = -1, best = Infinity;
+      const Qi = ii >= 0 ? Qrow(ii) : null;
+      if (ii >= 0) for (let j = 0; j < l; j++) {
+        if (y[j] === 1) {
+          if (!low(j)) {
+            const gd = Gmax + G[j]; if (G[j] >= Gmax2) Gmax2 = G[j];
+            if (gd > 0) { let q = QD[ii] + QD[j] - 2 * y[ii] * Qi[j]; const od = -(gd * gd) / (q > 0 ? q : TAU); if (od <= best) { jj = j; best = od; } }
+          }
+        } else if (!up(j)) {
+          const gd = Gmax - G[j]; if (-G[j] >= Gmax2) Gmax2 = -G[j];
+          if (gd > 0) { let q = QD[ii] + QD[j] + 2 * y[ii] * Qi[j]; const od = -(gd * gd) / (q > 0 ? q : TAU); if (od <= best) { jj = j; best = od; } }
+        }
+      }
+      if (Gmax + Gmax2 < eps || jj === -1) { converged = true; break; }
+      it++;
+      const i = ii, j = jj, Qj = Qrow(j), Ci = Cv[i], Cj = Cv[j];
+      const oi = a[i], oj = a[j];
+      if (y[i] !== y[j]) {
+        let q = QD[i] + QD[j] + 2 * Qi[j]; if (q <= 0) q = TAU;
+        const delta = (-G[i] - G[j]) / q, diff = a[i] - a[j];
+        a[i] += delta; a[j] += delta;
+        if (diff > 0) { if (a[j] < 0) { a[j] = 0; a[i] = diff; } }
+        else if (a[i] < 0) { a[i] = 0; a[j] = -diff; }
+        if (diff > Ci - Cj) { if (a[i] > Ci) { a[i] = Ci; a[j] = Ci - diff; } }
+        else if (a[j] > Cj) { a[j] = Cj; a[i] = Cj + diff; }
+      } else {
+        let q = QD[i] + QD[j] - 2 * Qi[j]; if (q <= 0) q = TAU;
+        const delta = (G[i] - G[j]) / q, sum = a[i] + a[j];
+        a[i] -= delta; a[j] += delta;
+        if (sum > Ci) { if (a[i] > Ci) { a[i] = Ci; a[j] = sum - Ci; } }
+        else if (a[j] < 0) { a[j] = 0; a[i] = sum; }
+        if (sum > Cj) { if (a[j] > Cj) { a[j] = Cj; a[i] = sum - Cj; } }
+        else if (a[i] < 0) { a[i] = 0; a[j] = sum; }
+      }
+      const di = a[i] - oi, dj = a[j] - oj;
+      for (let k = 0; k < l; k++) G[k] += Qi[k] * di + Qj[k] * dj;
+    }
+    // Cálculo de rho (el sesgo b = -rho)
+    let nf = 0, sf = 0, ub = Infinity, lb = -Infinity;
+    for (let t = 0; t < l; t++) {
+      const yG = y[t] * G[t];
+      if (up(t)) { if (y[t] === -1) ub = Math.min(ub, yG); else lb = Math.max(lb, yG); }
+      else if (low(t)) { if (y[t] === 1) ub = Math.min(ub, yG); else lb = Math.max(lb, yG); }
+      else { nf++; sf += yG; }
+    }
+    const rho = nf > 0 ? sf / nf : (ub + lb) / 2;
+    return { a, rho, it, converged };
+  }
+
+  function resolveParams(X, o) {
+    const p = Object.assign({ kernel: 'rbf', C: 1, gamma: 'scale', degree: 3, coef0: 0, tol: 1e-3, maxIter: 150000 }, o);
+    if (p.gamma === 'scale') p.gamma = gammaScale(X);
+    return p;
+  }
+
+  function gram(X, K) {
+    const n = X.length, M = new Float64Array(n * n);
+    for (let i = 0; i < n; i++) for (let j = i; j < n; j++) { const v = K(X[i], X[j]); M[i * n + j] = v; M[j * n + i] = v; }
+    return M;
+  }
+
+  function finish(X, coefAll, rho, p, K, extra) {
+    const sv = [], coef = [], idx = [];
+    for (let i = 0; i < X.length; i++) if (Math.abs(coefAll[i]) > 0) { sv.push(X[i]); coef.push(coefAll[i]); idx.push(i); }
+    let w = null;
+    if (p.kernel === 'linear') { w = new Array(X[0].length).fill(0); sv.forEach((s, k) => s.forEach((v, d) => w[d] += coef[k] * v)); }
+    const b = -rho;
+    const decision = w ? x => dot(w, x) + b : x => { let s = b; for (let k = 0; k < sv.length; k++) s += coef[k] * K(sv[k], x); return s; };
+    return Object.assign({ params: p, K, sv, coef, support: idx, rho, b, w, decision }, extra);
+  }
+
+  // y en {-1, +1}. classWeight opcional: {'1': w, '-1': w} o 'balanced'
+  function fitSVC(X, y, opts = {}) {
+    const p = resolveParams(X, opts), K = kernel(p), l = X.length;
+    let wp = 1, wn = 1;
+    if (p.classWeight === 'balanced') { const np = y.filter(v => v === 1).length, nn = l - np; wp = l / (2 * np); wn = l / (2 * nn); }
+    else if (p.classWeight) { wp = p.classWeight['1'] ?? 1; wn = p.classWeight['-1'] ?? 1; }
+    const M = gram(X, K), QD = new Float64Array(l), Cv = new Float64Array(l), yy = Int8Array.from(y);
+    for (let i = 0; i < l; i++) { QD[i] = M[i * l + i]; Cv[i] = p.C * (y[i] === 1 ? wp : wn); }
+    const rows = new Map();
+    const Qrow = i => { let r = rows.get(i); if (r) return r; r = new Float64Array(l); for (let k = 0; k < l; k++) r[k] = yy[i] * yy[k] * M[i * l + k]; rows.set(i, r); return r; };
+    const pl = new Float64Array(l).fill(-1);
+    const t0 = performance.now();
+    const s = solve(l, Qrow, QD, pl, yy, Cv, p.tol, p.maxIter);
+    const coefAll = Array.from(s.a, (v, i) => v * yy[i]);
+    const m = finish(X, coefAll, s.rho, p, K, { alpha: Array.from(s.a), Cv: Array.from(Cv), iterations: s.it, converged: s.converged, ms: performance.now() - t0 });
+    m.predict = x => (m.decision(x) >= 0 ? 1 : -1);
+    // Vectores de soporte "en el margen" (0 < alpha < C) frente a "acotados" (alpha = C: dentro del margen o mal clasificados)
+    m.bounded = m.support.map(i => s.a[i] >= Cv[i] - 1e-9);
+    return m;
+  }
+
+  function fitSVR(X, y, opts = {}) {
+    const p = resolveParams(X, Object.assign({ epsilon: 0.1 }, opts)), K = kernel(p), l = X.length;
+    const M = gram(X, K), L = 2 * l;
+    const yy = new Int8Array(L), pl = new Float64Array(L), QD = new Float64Array(L), Cv = new Float64Array(L).fill(p.C);
+    for (let i = 0; i < l; i++) {
+      yy[i] = 1; yy[i + l] = -1;
+      pl[i] = p.epsilon - y[i]; pl[i + l] = p.epsilon + y[i];
+      QD[i] = QD[i + l] = M[i * l + i];
+    }
+    const rows = new Map();
+    const Qrow = i => { let r = rows.get(i); if (r) return r; r = new Float64Array(L); const ii = i % l; for (let k = 0; k < L; k++) r[k] = yy[i] * yy[k] * M[ii * l + (k % l)]; rows.set(i, r); return r; };
+    const t0 = performance.now();
+    const s = solve(L, Qrow, QD, pl, yy, Cv, p.tol, p.maxIter);
+    const coefAll = []; for (let i = 0; i < l; i++) coefAll.push(s.a[i] - s.a[i + l]);
+    const m = finish(X, coefAll, s.rho, p, K, { iterations: s.it, converged: s.converged, ms: performance.now() - t0 });
+    m.predict = m.decision;
+    return m;
+  }
+
+  // StandardScaler
+  function scaler(X) {
+    const d = X[0].length, mu = new Array(d).fill(0), sd = new Array(d).fill(0);
+    X.forEach(r => r.forEach((v, k) => mu[k] += v / X.length));
+    X.forEach(r => r.forEach((v, k) => sd[k] += (v - mu[k]) ** 2 / X.length));
+    for (let k = 0; k < d; k++) sd[k] = Math.sqrt(sd[k]) || 1;
+    const t = r => r.map((v, k) => (v - mu[k]) / sd[k]);
+    return { mu, sd, t, inv: r => r.map((v, k) => v * sd[k] + mu[k]) };
+  }
+
+  // Calibración de Platt (algoritmo de Lin, Lin y Weng, 2007, el de libsvm)
+  function platt(dec, y) {
+    const n = dec.length, p1 = y.filter(v => v > 0).length, p0 = n - p1;
+    const hi = (p1 + 1) / (p1 + 2), lo = 1 / (p0 + 2), t = y.map(v => (v > 0 ? hi : lo));
+    let A = 0, B = Math.log((p0 + 1) / (p1 + 1));
+    const F = (A, B) => { let f = 0; for (let i = 0; i < n; i++) { const z = dec[i] * A + B; f += z >= 0 ? t[i] * z + Math.log(1 + Math.exp(-z)) : (t[i] - 1) * z + Math.log(1 + Math.exp(z)); } return f; };
+    let fval = F(A, B);
+    for (let it = 0; it < 100; it++) {
+      let h11 = 1e-12, h22 = 1e-12, h21 = 0, g1 = 0, g2 = 0;
+      for (let i = 0; i < n; i++) {
+        const z = dec[i] * A + B; let pp, q;
+        if (z >= 0) { pp = Math.exp(-z) / (1 + Math.exp(-z)); q = 1 / (1 + Math.exp(-z)); } else { pp = 1 / (1 + Math.exp(z)); q = Math.exp(z) / (1 + Math.exp(z)); }
+        const d2 = pp * q; h11 += dec[i] * dec[i] * d2; h22 += d2; h21 += dec[i] * d2;
+        const d1 = t[i] - pp; g1 += dec[i] * d1; g2 += d1;
+      }
+      if (Math.abs(g1) < 1e-5 && Math.abs(g2) < 1e-5) break;
+      const det = h11 * h22 - h21 * h21, dA = -(h22 * g1 - h21 * g2) / det, dB = -(-h21 * g1 + h11 * g2) / det, gd = g1 * dA + g2 * dB;
+      let st = 1;
+      while (st >= 1e-10) { const nA = A + st * dA, nB = B + st * dB, nf = F(nA, nB); if (nf < fval + 1e-4 * st * gd) { A = nA; B = nB; fval = nf; break; } st /= 2; }
+      if (st < 1e-10) break;
+    }
+    return { A, B, prob: f => { const z = f * A + B; return z >= 0 ? Math.exp(-z) / (1 + Math.exp(-z)) : 1 / (1 + Math.exp(z)); } };
+  }
+
+  return { fitSVC, fitSVR, gammaScale, kernel, scaler, platt, dot };
+})();
+
+
+/* ---------- Datos ---------- */
+const DATA = (() => {
+  // Iris (Fisher, 1936): longitud y anchura del pétalo en cm. 0 setosa, 1 versicolor, 2 virginica
+  const IRIS = "1.4,0.2,0;1.4,0.2,0;1.3,0.2,0;1.5,0.2,0;1.4,0.2,0;1.7,0.4,0;1.4,0.3,0;1.5,0.2,0;1.4,0.2,0;1.5,0.1,0;1.5,0.2,0;1.6,0.2,0;1.4,0.1,0;1.1,0.1,0;1.2,0.2,0;1.5,0.4,0;1.3,0.4,0;1.4,0.3,0;1.7,0.3,0;1.5,0.3,0;1.7,0.2,0;1.5,0.4,0;1,0.2,0;1.7,0.5,0;1.9,0.2,0;1.6,0.2,0;1.6,0.4,0;1.5,0.2,0;1.4,0.2,0;1.6,0.2,0;1.6,0.2,0;1.5,0.4,0;1.5,0.1,0;1.4,0.2,0;1.5,0.2,0;1.2,0.2,0;1.3,0.2,0;1.4,0.1,0;1.3,0.2,0;1.5,0.2,0;1.3,0.3,0;1.3,0.3,0;1.3,0.2,0;1.6,0.6,0;1.9,0.4,0;1.4,0.3,0;1.6,0.2,0;1.4,0.2,0;1.5,0.2,0;1.4,0.2,0;4.7,1.4,1;4.5,1.5,1;4.9,1.5,1;4,1.3,1;4.6,1.5,1;4.5,1.3,1;4.7,1.6,1;3.3,1,1;4.6,1.3,1;3.9,1.4,1;3.5,1,1;4.2,1.5,1;4,1,1;4.7,1.4,1;3.6,1.3,1;4.4,1.4,1;4.5,1.5,1;4.1,1,1;4.5,1.5,1;3.9,1.1,1;4.8,1.8,1;4,1.3,1;4.9,1.5,1;4.7,1.2,1;4.3,1.3,1;4.4,1.4,1;4.8,1.4,1;5,1.7,1;4.5,1.5,1;3.5,1,1;3.8,1.1,1;3.7,1,1;3.9,1.2,1;5.1,1.6,1;4.5,1.5,1;4.5,1.6,1;4.7,1.5,1;4.4,1.3,1;4.1,1.3,1;4,1.3,1;4.4,1.2,1;4.6,1.4,1;4,1.2,1;3.3,1,1;4.2,1.3,1;4.2,1.2,1;4.2,1.3,1;4.3,1.3,1;3,1.1,1;4.1,1.3,1;6,2.5,2;5.1,1.9,2;5.9,2.1,2;5.6,1.8,2;5.8,2.2,2;6.6,2.1,2;4.5,1.7,2;6.3,1.8,2;5.8,1.8,2;6.1,2.5,2;5.1,2,2;5.3,1.9,2;5.5,2.1,2;5,2,2;5.1,2.4,2;5.3,2.3,2;5.5,1.8,2;6.7,2.2,2;6.9,2.3,2;5,1.5,2;5.7,2.3,2;4.9,2,2;6.7,2,2;4.9,1.8,2;5.7,2.1,2;6,1.8,2;4.8,1.8,2;4.9,1.8,2;5.6,2.1,2;5.8,1.6,2;6.1,1.9,2;6.4,2,2;5.6,2.2,2;5.1,1.5,2;5.6,1.4,2;6.1,2.3,2;5.6,2.4,2;5.5,1.8,2;4.8,1.8,2;5.4,2.1,2;5.6,2.4,2;5.1,2.3,2;5.1,1.9,2;5.9,2.3,2;5.7,2.5,2;5.2,2.3,2;5,1.9,2;5.2,2,2;5.4,2.3,2;5.1,1.8,2".split(';').map(r => r.split(',').map(Number));
+
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // Cada generador devuelve {X, y} con y en {-1, +1} y su dominio de dibujo
+  const gens = {
+    blobs: { name: 'Dos nubes', dom: [-4, 4, -4, 4], f(n, noise, r) {
+      const X = [], y = [];
+      for (let i = 0; i < n; i++) { const c = i % 2 ? 1 : -1; X.push([c * 1.4 + gauss(r) * (0.55 + noise), c * 1.1 + gauss(r) * (0.55 + noise)]); y.push(c); }
+      return { X, y }; } },
+    moons: { name: 'Lunas', dom: [-1.6, 2.6, -1.2, 1.7], f(n, noise, r) {
+      const X = [], y = [];
+      for (let i = 0; i < n; i++) { const up = i % 2 === 0, t = Math.PI * r();
+        const p = up ? [Math.cos(t), Math.sin(t)] : [1 - Math.cos(t), 0.5 - Math.sin(t)];
+        X.push([p[0] + gauss(r) * noise, p[1] + gauss(r) * noise]); y.push(up ? -1 : 1); }
+      return { X, y }; } },
+    circles: { name: 'Círculos', dom: [-1.6, 1.6, -1.6, 1.6], f(n, noise, r) {
+      const X = [], y = [];
+      for (let i = 0; i < n; i++) { const inner = i % 2 === 0, t = 2 * Math.PI * r(), rad = inner ? 0.35 : 1;
+        X.push([rad * Math.cos(t) + gauss(r) * noise, rad * Math.sin(t) + gauss(r) * noise]); y.push(inner ? 1 : -1); }
+      return { X, y }; } },
+    xor: { name: 'XOR', dom: [-2.2, 2.2, -2.2, 2.2], f(n, noise, r) {
+      const X = [], y = [];
+      for (let i = 0; i < n; i++) { const sx = r() < 0.5 ? -1 : 1, sy = r() < 0.5 ? -1 : 1;
+        X.push([sx * 0.9 + gauss(r) * (0.3 + noise), sy * 0.9 + gauss(r) * (0.3 + noise)]); y.push(sx * sy); }
+      return { X, y }; } },
+    spiral: { name: 'Espirales', dom: [-1.25, 1.25, -1.25, 1.25], f(n, noise, r) {
+      const X = [], y = [];
+      for (let i = 0; i < n; i++) { const c = i % 2 ? 1 : -1, t = 0.25 + 2.6 * r() * Math.PI, rad = t / (2.9 * Math.PI);
+        const a = t + (c === 1 ? Math.PI : 0);
+        X.push([rad * Math.cos(a) + gauss(r) * noise * 0.6, rad * Math.sin(a) + gauss(r) * noise * 0.6]); y.push(c); }
+      return { X, y }; } }
+  };
+
+  function make(kind, n, noise, seed) { return gens[kind].f(n, noise, rng(seed)); }
+
+  // Iris filtrada a dos especies: a -> clase -1, b -> clase +1
+  function iris(a, b) {
+    const X = [], y = [];
+    IRIS.forEach(r => { if (r[2] === a || r[2] === b) { X.push([r[0], r[1]]); y.push(r[2] === b ? 1 : -1); } });
+    return { X, y };
+  }
+
+  return { gens, make, iris, rng, gauss };
+})();
+
+/* ---------- Lienzo 2D ---------- */
+const COL = { pos: '#ffc928', neg: '#3d9bff', sv: '#ff2a2a', red: '#ff1f1f', line: '#ffffff', text: '#a8a8a8', axis: 'rgba(255,255,255,.28)', grid: 'rgba(255,255,255,.06)' };
+
+function niceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+function fmt(v, d = 2) { if (!isFinite(v)) return '∞'; const s = Math.abs(v) >= 1000 ? v.toFixed(0) : v.toFixed(d); return s.replace('.', ',').replace(/^-/, '−'); }
+
+// Segmentos de la curva de nivel (marching squares) sobre una rejilla de valores
+function marching(vals, nx, ny, level) {
+  const segs = [], V = (i, j) => vals[j * nx + i] - level;
+  const lerp = (a, b) => a / (a - b);
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = V(i, j), b = V(i + 1, j), c = V(i + 1, j + 1), d = V(i, j + 1);
+    const idx = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
+    if (idx === 0 || idx === 15) continue;
+    const T = [i + lerp(a, b), j], R = [i + 1, j + lerp(b, c)], B = [i + lerp(d, c), j + 1], L = [i, j + lerp(a, d)];
+    const add = (p, q) => segs.push([p, q]);
+    switch (idx) {
+      case 1: case 14: add(L, B); break;
+      case 2: case 13: add(B, R); break;
+      case 3: case 12: add(L, R); break;
+      case 4: case 11: add(T, R); break;
+      case 6: case 9: add(T, B); break;
+      case 7: case 8: add(L, T); break;
+      case 5: add(L, T); add(B, R); break;
+      case 10: add(T, R); add(L, B); break;
+    }
+  }
+  return segs;
+}
+
+class Plot2D {
+  constructor(canvas, o) {
+    this.c = canvas; this.g = canvas.getContext('2d');
+    this.o = Object.assign({ aspect: 0.7, axes: true, xlabel: '', ylabel: '', pad: null }, o);
+    this.dom = this.o.dom; this.onDraw = null; this.cell = 4;
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(canvas.parentElement); this.ro = ro;
+    this.resize();
+    canvas.addEventListener('pointerdown', e => this._ev('down', e));
+    canvas.addEventListener('pointermove', e => this._ev('move', e));
+    canvas.addEventListener('pointerup', e => this._ev('up', e));
+    canvas.addEventListener('pointercancel', e => this._ev('up', e));
+  }
+  resize() {
+    const w = this.c.parentElement.clientWidth; if (!w) return;
+    const h = Math.round(w * this.o.aspect), r = window.devicePixelRatio || 1;
+    if (this.W === w && this.H === h) return;
+    this.W = w; this.H = h; this.c.width = w * r; this.c.height = h * r;
+    this.c.style.width = w + 'px'; this.c.style.height = h + 'px';
+    this.g.setTransform(r, 0, 0, r, 0, 0);
+    const p = this.o.pad || (this.o.axes ? [12, 14, 34, 40] : [8, 8, 8, 8]); // arriba, derecha, abajo, izquierda
+    this.box = { l: p[3], r: w - p[1], t: p[0], b: h - p[2] };
+    this.grid = null;
+    if (this.onDraw) this.onDraw();
+  }
+  setDom(d) { this.dom = d; this.grid = null; }
+  px(x) { const d = this.dom, b = this.box; return b.l + (x - d[0]) / (d[1] - d[0]) * (b.r - b.l); }
+  py(y) { const d = this.dom, b = this.box; return b.b - (y - d[2]) / (d[3] - d[2]) * (b.b - b.t); }
+  dx(p) { const d = this.dom, b = this.box; return d[0] + (p - b.l) / (b.r - b.l) * (d[1] - d[0]); }
+  dy(p) { const d = this.dom, b = this.box; return d[2] + (b.b - p) / (b.b - b.t) * (d[3] - d[2]); }
+  clear() { const g = this.g; g.clearRect(0, 0, this.W, this.H); g.fillStyle = '#0b0b0b'; g.fillRect(this.box.l, this.box.t, this.box.r - this.box.l, this.box.b - this.box.t); }
+
+  axes() {
+    if (!this.o.axes) return;
+    const g = this.g, d = this.dom, b = this.box;
+    g.save(); g.font = '12px Carlito, Calibri, sans-serif'; g.fillStyle = COL.text; g.strokeStyle = COL.grid; g.lineWidth = 1;
+    const sx = niceStep(d[1] - d[0], Math.max(3, Math.round((b.r - b.l) / 90))), sy = niceStep(d[3] - d[2], Math.max(3, Math.round((b.b - b.t) / 60)));
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let v = Math.ceil(d[0] / sx) * sx; v <= d[1] + 1e-9; v += sx) { const x = this.px(v); g.beginPath(); g.moveTo(x, b.t); g.lineTo(x, b.b); g.stroke(); g.fillText(fmt(v, sx < 1 ? (sx < 0.1 ? 2 : 1) : 0), x, b.b + 4); }
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (let v = Math.ceil(d[2] / sy) * sy; v <= d[3] + 1e-9; v += sy) { const y = this.py(v); g.beginPath(); g.moveTo(b.l, y); g.lineTo(b.r, y); g.stroke(); g.fillText(fmt(v, sy < 1 ? (sy < 0.1 ? 2 : 1) : 0), b.l - 5, y); }
+    g.strokeStyle = COL.axis; g.strokeRect(b.l + .5, b.t + .5, b.r - b.l - 1, b.b - b.t - 1);
+    g.fillStyle = '#d0d0d0'; g.font = '13px Carlito, Calibri, sans-serif';
+    if (this.o.xlabel) { g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(this.o.xlabel, b.r - 6, b.b - 5); }
+    if (this.o.ylabel) { g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(this.o.ylabel, b.l + 6, b.t + 5); }
+    g.restore();
+  }
+
+  // Evalúa fn en una rejilla que cubre el área de dibujo
+  compute(fn) {
+    const b = this.box, nx = Math.ceil((b.r - b.l) / this.cell) + 1, ny = Math.ceil((b.b - b.t) / this.cell) + 1;
+    const vals = new Float64Array(nx * ny), x0 = this.dx(b.l), x1 = this.dx(b.r), y1 = this.dy(b.t), y0 = this.dy(b.b);
+    const pt = [0, 0];
+    for (let j = 0; j < ny; j++) { pt[1] = y0 + (y1 - y0) * j / (ny - 1); for (let i = 0; i < nx; i++) { pt[0] = x0 + (x1 - x0) * i / (nx - 1); vals[j * nx + i] = fn(pt); } }
+    this.grid = { vals, nx, ny }; return this.grid;
+  }
+  gx(i) { const b = this.box; return b.l + (b.r - b.l) * i / (this.grid.nx - 1); }
+  gy(j) { const b = this.box; return b.b - (b.b - b.t) * j / (this.grid.ny - 1); }
+
+  // Pinta las regiones: amarillo si f>0, azul si f<0; más intenso cuanto más lejos de la frontera
+  regions(o = {}) {
+    const G = this.grid; if (!G) return;
+    const { nx, ny, vals } = G, sc = o.scale || 1, strength = o.strength ?? 1;
+    if (!this._off) { this._off = document.createElement('canvas'); }
+    const off = this._off; off.width = nx; off.height = ny;
+    const og = off.getContext('2d'), img = og.createImageData(nx, ny);
+    const P = [255, 201, 40], N = [61, 155, 255];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const v = vals[j * nx + i] / sc, k = ((ny - 1 - j) * nx + i) * 4, c = v >= 0 ? P : N;
+      const a = (0.07 + 0.24 * Math.min(1, Math.abs(v))) * strength;
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = a * 255;
+    }
+    og.putImageData(img, 0, 0);
+    const g = this.g, b = this.box; g.save(); g.imageSmoothingEnabled = true;
+    g.drawImage(off, b.l, b.t, b.r - b.l, b.b - b.t); g.restore();
+  }
+  contour(level, o = {}) {
+    const G = this.grid; if (!G) return;
+    const g = this.g, segs = marching(G.vals, G.nx, G.ny, level);
+    g.save(); g.beginPath();
+    for (const [p, q] of segs) { g.moveTo(this.gx(p[0]), this.gy(p[1])); g.lineTo(this.gx(q[0]), this.gy(q[1])); }
+    g.strokeStyle = o.color || COL.line; g.lineWidth = o.width || 2.5; g.setLineDash(o.dash || []); g.globalAlpha = o.alpha ?? 1;
+    g.lineCap = 'round'; g.stroke(); g.restore();
+  }
+  // Atajo: regiones + frontera (0) + márgenes (±1)
+  field(fn, o = {}) {
+    this.compute(fn);
+    if (o.regions !== false) this.regions(o);
+    if (o.margins !== false) { this.contour(1, { dash: [6, 5], width: 1.6, alpha: .75 }); this.contour(-1, { dash: [6, 5], width: 1.6, alpha: .75 }); }
+    this.contour(0, { width: 2.8 });
+  }
+  clipStart() { const g = this.g, b = this.box; g.save(); g.beginPath(); g.rect(b.l, b.t, b.r - b.l, b.b - b.t); g.clip(); }
+  clipEnd() { this.g.restore(); }
+
+  point(x, y, cls, o = {}) {
+    const g = this.g, X = this.px(x), Y = this.py(y), r = o.r || 5.5;
+    g.save(); g.globalAlpha = o.alpha ?? 1;
+    g.lineWidth = o.hollow ? 2 : 1.2; g.strokeStyle = o.hollow ? (cls > 0 ? COL.pos : COL.neg) : '#000';
+    g.fillStyle = cls > 0 ? COL.pos : COL.neg;
+    g.beginPath();
+    if (cls > 0) g.arc(X, Y, r, 0, 7); else g.rect(X - r * .9, Y - r * .9, r * 1.8, r * 1.8);
+    if (!o.hollow) g.fill(); g.stroke();
+    if (o.sv) { g.beginPath(); g.arc(X, Y, r + 5, 0, 7); g.strokeStyle = COL.sv; g.lineWidth = 2.2; g.stroke(); }
+    if (o.wrong) { g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - r - 3, Y - r - 3); g.lineTo(X + r + 3, Y + r + 3); g.moveTo(X + r + 3, Y - r - 3); g.lineTo(X - r - 3, Y + r + 3); g.stroke(); }
+    g.restore();
+  }
+  points(X, y, o = {}) {
+    this.clipStart();
+    const sv = o.sv || new Set();
+    X.forEach((p, i) => this.point(p[0], p[1], y[i], { r: o.r, sv: sv.has(i), hollow: o.hollow, alpha: o.alpha, wrong: o.wrong && o.wrong(i) }));
+    this.clipEnd();
+  }
+  line(x0, y0, x1, y1, o = {}) {
+    const g = this.g; g.save(); g.strokeStyle = o.color || COL.line; g.lineWidth = o.width || 2; g.setLineDash(o.dash || []); g.globalAlpha = o.alpha ?? 1;
+    g.beginPath(); g.moveTo(this.px(x0), this.py(y0)); g.lineTo(this.px(x1), this.py(y1)); g.stroke(); g.restore();
+  }
+  text(s, x, y, o = {}) {
+    const g = this.g; g.save(); g.font = (o.size || 14) + 'px Carlito, Calibri, sans-serif'; g.fillStyle = o.color || '#fff';
+    g.textAlign = o.align || 'left'; g.textBaseline = o.base || 'middle';
+    if (o.bg) { const m = g.measureText(s).width, X = this.px(x) + (o.dx || 0), Y = this.py(y) + (o.dy || 0); const L = o.align === 'center' ? X - m / 2 : o.align === 'right' ? X - m : X; g.fillStyle = o.bg; g.fillRect(L - 4, Y - 10, m + 8, 20); g.fillStyle = o.color || '#fff'; }
+    g.fillText(s, this.px(x) + (o.dx || 0), this.py(y) + (o.dy || 0)); g.restore();
+  }
+  // Índice del punto más cercano a (px,py) en píxeles, o -1
+  hit(X, ev, rad = 14) {
+    const r = this.c.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = -1, bd = rad * rad;
+    X.forEach((p, i) => { const d = (this.px(p[0]) - mx) ** 2 + (this.py(p[1]) - my) ** 2; if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  _ev(type, e) {
+    if (!this.handlers) return;
+    const r = this.c.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const inside = mx >= this.box.l && mx <= this.box.r && my >= this.box.t && my <= this.box.b;
+    const d = { x: this.dx(mx), y: this.dy(my), e, inside };
+    if (type === 'down') { this.c.setPointerCapture?.(e.pointerId); this.dragging = true; }
+    if (type === 'up') this.dragging = false;
+    const h = this.handlers[type]; if (h) h(d);
+  }
+}
+
+/* ---------- Vistas 3D (Three.js) ---------- */
+// Coordenadas de datos (u, v, w) con w hacia arriba -> Three (u, w, -v)
+const V3 = (u, v, w) => new THREE.Vector3(u, w, -v);
+const HAS3D = (() => { try { const c = document.createElement('canvas'); return !!(window.THREE && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } })();
+
+class View3D {
+  constructor(host, o = {}) {
+    this.host = host; this.o = Object.assign({ theta: -0.75, phi: 1.05, radius: 7.2, target: [0, 0.2, 0], auto: false, fov: 35 }, o);
+    this.ok = HAS3D;
+    if (!this.ok) { host.innerHTML = '<p class="no3d">Tu navegador no tiene WebGL activado, así que esta vista 3D no se puede mostrar. El resto de la página funciona igual.</p>'; return; }
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    host.appendChild(this.renderer.domElement);
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(this.o.fov, 1, 0.05, 200);
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+    const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(3, 6, 4); this.scene.add(dl);
+    const dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-4, 2, -3); this.scene.add(dl2);
+    this.lab = document.createElement('div'); this.lab.className = 'v3lab'; host.appendChild(this.lab);
+    this.labels = [];
+    this.theta = this.o.theta; this.phi = this.o.phi; this.radius = this.o.radius;
+    this.target = new THREE.Vector3(...this.o.target);
+    this.auto = this.o.auto && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.dirty = true; this.visible = false; this.touched = false;
+    // Controles de órbita propios: arrastrar para girar
+    const el = this.renderer.domElement; let last = null;
+    el.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); this.touched = true; host.classList.add('grab'); });
+    el.addEventListener('pointermove', e => { if (!last) return; const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; this.theta -= dx * 0.009; this.phi = Math.min(1.52, Math.max(0.12, this.phi - dy * 0.009)); this.dirty = true; });
+    const end = () => { last = null; host.classList.remove('grab'); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    // Botones de zoom y vista inicial
+    const bar = document.createElement('div'); bar.className = 'v3bar';
+    bar.innerHTML = '<button type="button" aria-label="Acercar">+</button><button type="button" aria-label="Alejar">−</button><button type="button" aria-label="Vista inicial">Vista inicial</button>';
+    const [bi, bo, br] = bar.querySelectorAll('button');
+    bi.onclick = () => { this.radius = Math.max(2.5, this.radius * 0.85); this.dirty = true; };
+    bo.onclick = () => { this.radius = Math.min(20, this.radius / 0.85); this.dirty = true; };
+    br.onclick = () => { this.theta = this.o.theta; this.phi = this.o.phi; this.radius = this.o.radius; this.dirty = true; };
+    host.appendChild(bar);
+    const hint = document.createElement('div'); hint.className = 'v3hint'; hint.textContent = 'Arrastra para girar'; host.appendChild(hint);
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(host); this.ro = ro;
+    const io = new IntersectionObserver(es => { this.visible = es[0].isIntersecting; if (this.visible) this.dirty = true; }); io.observe(host); this.io = io;
+    this.resize();
+    const loop = t => { requestAnimationFrame(loop); if (!this.visible) return; if (this.auto && !this.touched) { this.theta += 0.0025; this.dirty = true; } if (this.tick) this.tick(t); if (this.dirty) this.render(); };
+    requestAnimationFrame(loop);
+  }
+  resize() { if (!this.ok) return; const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.renderer.domElement.style.width = w + 'px'; this.renderer.domElement.style.height = h + 'px'; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.w = w; this.h = h; this.dirty = true; }
+  render() {
+    this.dirty = false;
+    const c = this.camera, t = this.target, r = this.radius;
+    c.position.set(t.x + r * Math.sin(this.phi) * Math.sin(this.theta), t.y + r * Math.cos(this.phi), t.z + r * Math.sin(this.phi) * Math.cos(this.theta));
+    c.lookAt(t);
+    this.renderer.render(this.scene, c);
+    for (const L of this.labels) {
+      if (L.hidden) { L.el.style.display = 'none'; continue; }
+      const p = L.pos.clone().project(c);
+      const vis = p.z < 1 && p.z > -1;
+      L.el.style.display = vis ? '' : 'none';
+      L.el.style.transform = `translate(-50%,-50%) translate(${(p.x + 1) / 2 * this.w}px,${(1 - p.y) / 2 * this.h}px)`;
+    }
+  }
+  add(o) { this.scene.add(o); this.dirty = true; return o; }
+  drop(o) { if (!o) return; this.scene.remove(o); o.traverse?.(n => { n.geometry?.dispose(); n.material?.dispose?.(); }); this.dirty = true; }
+  label(text, pos, cls = '') { const el = document.createElement('span'); el.className = cls; el.textContent = text; this.lab.appendChild(el); const L = { el, pos }; this.labels.push(L); this.dirty = true; return L; }
+}
+
+// Caja de referencia: suelo con rejilla y ejes etiquetados
+function axesBox(view, o) {
+  const { h = 1.5, x = 'x₁', y = 'x₂', z = 'z', zmin = 0, zmax = 2 } = o, g = new THREE.Group();
+  const grid = new THREE.GridHelper(2 * h, 10, 0x555555, 0x2a2a2a); grid.position.y = zmin; g.add(grid);
+  const m = new THREE.LineBasicMaterial({ color: 0x8a8a8a });
+  const pts = [V3(-h, -h, zmin), V3(h, -h, zmin), V3(-h, -h, zmin), V3(-h, h, zmin), V3(-h, -h, zmin), V3(-h, -h, zmax)];
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), m));
+  view.add(g);
+  view.label(x, V3(h + 0.25, -h, zmin), 'ax'); view.label(y, V3(-h, h + 0.25, zmin), 'ax'); view.label(z, V3(-h, -h, zmax + 0.2), 'ax');
+  return g;
+}
+
+// Superficie sobre una rejilla regular: update(fn) recibe (u,v) y devuelve [altura, r, g, b]
+function surface(view, n, h, o = {}) {
+  const geo = new THREE.BufferGeometry(), N = n * n;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), idx = [];
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
+  geo.setIndex(idx);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: (o.opacity ?? 1) < 1, opacity: o.opacity ?? 1, depthWrite: (o.opacity ?? 1) >= 1 });
+  const mesh = new THREE.Mesh(geo, mat); view.add(mesh);
+  // Malla de alambre (una de cada 'step' líneas) para dar sensación de relieve
+  const step = o.step || 4, lines = [];
+  for (let j = 0; j < n; j += step) for (let i = 0; i < n - 1; i++) lines.push(j * n + i, j * n + i + 1);
+  for (let i = 0; i < n; i += step) for (let j = 0; j < n - 1; j++) lines.push(j * n + i, (j + 1) * n + i);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', geo.getAttribute('position')); lg.setIndex(lines);
+  const wire = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: o.wire ?? 0.22 }));
+  if (o.wire !== 0) view.add(wire);
+  return {
+    mesh, wire,
+    update(fn) {
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        let u = -h + 2 * h * i / (n - 1), v = -h + 2 * h * j / (n - 1);
+        if (o.polar) { const rr = h * i / (n - 1), th = 2 * Math.PI * j / (n - 1); u = rr * Math.cos(th); v = rr * Math.sin(th); }
+        const k = (j * n + i) * 3, r = fn(u, v);
+        pos[k] = u; pos[k + 1] = r[0]; pos[k + 2] = -v; col[k] = r[1]; col[k + 1] = r[2]; col[k + 2] = r[3];
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere(); view.dirty = true;
+    },
+    set visible(b) { mesh.visible = b; wire.visible = b && o.wire !== 0; view.dirty = true; }
+  };
+}
+
+// Nube de esferas: set(list) con elementos {u,v,w,c:'#hex', s:escala}
+function spheres(view, r = 0.06) {
+  let mesh = null; const geo = new THREE.SphereGeometry(r, 14, 10), mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const tmp = new THREE.Object3D(), c = new THREE.Color();
+  return {
+    set(list) {
+      if (!mesh || mesh.userData.cap < list.length) {
+        if (mesh) view.scene.remove(mesh);
+        const cap = Math.max(16, list.length * 2);
+        mesh = new THREE.InstancedMesh(geo, mat, cap); mesh.userData.cap = cap; view.add(mesh);
+      }
+      mesh.count = list.length;
+      list.forEach((p, i) => { tmp.position.copy(V3(p.u, p.v, p.w)); tmp.scale.setScalar(p.s || 1); tmp.updateMatrix(); mesh.setMatrixAt(i, tmp.matrix); mesh.setColorAt(i, c.set(p.c)); });
+      mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; view.dirty = true;
+    }
+  };
+}
+
+// Segmentos de línea actualizables (por ejemplo, la curva de nivel 0 dibujada en 3D)
+function segLines(view, color, opacity = 1) {
+  const geo = new THREE.BufferGeometry(), mat = new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity });
+  const obj = new THREE.LineSegments(geo, mat); view.add(obj);
+  return { obj, set(pts) { geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); geo.computeBoundingSphere(); view.dirty = true; } };
+}
+
+// Curva de nivel de una función de dos variables en [-h,h]², devuelta como lista plana de puntos 3D
+function contour3D(fn, h, n, level, heightFn) {
+  const vals = new Float64Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) vals[j * n + i] = fn(-h + 2 * h * i / (n - 1), -h + 2 * h * j / (n - 1));
+  const out = [];
+  for (const [p, q] of marching(vals, n, n, level)) for (const s of [p, q]) {
+    const u = -h + 2 * h * s[0] / (n - 1), v = -h + 2 * h * s[1] / (n - 1), P = V3(u, v, heightFn(u, v));
+    out.push(P.x, P.y, P.z);
+  }
+  return out;
+}
+
+function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+// Color del paisaje: amarillo arriba, azul abajo, oscuro cerca de cero
+function landColor(f) {
+  const t = Math.max(-1, Math.min(1, f / 1.6)), a = Math.abs(t), base = [0.13, 0.13, 0.13];
+  const c = t >= 0 ? [1, 0.79, 0.16] : [0.24, 0.61, 1];
+  return [base[0] + (c[0] - base[0]) * (0.25 + 0.75 * a), base[1] + (c[1] - base[1]) * (0.25 + 0.75 * a), base[2] + (c[2] - base[2]) * (0.25 + 0.75 * a)];
+}
+
+/* ---------- Demostraciones ---------- */
+{
+const $ = id => document.getElementById(id);
+const P10 = v => Math.pow(10, v);
+const pct = v => fmt(v * 100, 1) + ' %';
+const fmtG = v => { if (v >= 100) return fmt(v, 0); if (v >= 10) return fmt(v, 1); if (v >= 1) return fmt(v, 2); const d = Math.max(2, 1 - Math.floor(Math.log10(v))); return fmt(v, Math.min(4, d)); };
+const nf = new Intl.NumberFormat('es-ES');
+function safe(name, fn) { try { fn(); } catch (e) { console.error('[' + name + ']', e); } }
+function seg(id, cb) {
+  const el = $(id);
+  const set = v => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); cb(b.dataset.v); });
+  return { set };
+}
+function range(id, show, cb) {
+  const el = $(id), out = $(id + 'o');
+  const sync = () => { if (out) out.textContent = show(+el.value); };
+  el.addEventListener('input', () => { sync(); cb && cb(+el.value); });
+  sync();
+  return { el, get v() { return +el.value; }, set(v) { el.value = v; sync(); } };
+}
+// Agrupa redibujados en un único fotograma
+function frame(fn) { let p = false; return () => { if (p) return; p = true; requestAnimationFrame(() => { p = false; fn(); }); }; }
+function acc(m, X, y) { if (!X.length) return NaN; let k = 0; X.forEach((x, i) => { if ((m.decision(x) >= 0 ? 1 : -1) === y[i]) k++; }); return k / X.length; }
+function norm(w) { return Math.hypot(...w); }
+function animate(ms, step, done) { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / ms); step(k); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); }
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Paisaje de decisión 3D reutilizable (portada y laboratorio)
+function landscape(view, o = {}) {
+  const H = 1.5, n = o.n || 64;
+  axesBox(view, { h: H, x: 'x₁', y: 'x₂', z: 'puntuación', zmin: -1.6, zmax: 1.7 });
+  const surf = surface(view, n, H, { step: 4, wire: 0.18 });
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(2 * H, 2 * H), new THREE.MeshBasicMaterial({ color: 0xbfbfbf, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+  sea.rotation.x = -Math.PI / 2; view.add(sea);
+  const coast = segLines(view, 0xffffff), m1 = segLines(view, 0x9a9a9a, 0.7), m2 = segLines(view, 0x9a9a9a, 0.7);
+  const pts = spheres(view, 0.05);
+  view.label('frontera', V3(H + 0.15, -H, 0.02), 'hl');
+  const zh = f => 1.5 * Math.tanh(f / 2);
+  return {
+    update(model, X, y, dom) {
+      const cx = (dom[0] + dom[1]) / 2, cy = (dom[2] + dom[3]) / 2, s = Math.max(dom[1] - dom[0], dom[3] - dom[2]) / (2 * H);
+      const toD = (u, v) => [cx + u * s, cy + v * s], toU = p => [(p[0] - cx) / s, (p[1] - cy) / s];
+      const F = (u, v) => model.decision(toD(u, v));
+      const cache = new Map();
+      surf.update((u, v) => { const f = F(u, v); cache.set(u.toFixed(5) + ',' + v.toFixed(5), f); const c = landColor(f); return [zh(f), c[0], c[1], c[2]]; });
+      const Fc = (u, v) => { const k = u.toFixed(5) + ',' + v.toFixed(5); return cache.has(k) ? cache.get(k) : F(u, v); };
+      coast.set(contour3D(Fc, H, n, 0, () => 0.012));
+      m1.set(contour3D(Fc, H, n, 1, () => zh(1)));
+      m2.set(contour3D(Fc, H, n, -1, () => zh(-1)));
+      const svs = new Set(model.support);
+      pts.set(X.map((p, i) => { const q = toU(p); return { u: q[0], v: q[1], w: zh(model.decision(p)) + 0.03, c: svs.has(i) ? '#ff2a2a' : (y[i] > 0 ? '#ffc928' : '#3d9bff'), s: svs.has(i) ? 1.25 : 1 }; }).filter(p => Math.abs(p.u) <= H && Math.abs(p.v) <= H));
+    }
+  };
+}
+
+/* ===== Portada ===== */
+safe('hero', () => {
+  const v = new View3D($('v-hero'), { auto: true, theta: -0.55, phi: 0.95, radius: 6.6, target: [0, -0.1, 0] });
+  if (!v.ok) return;
+  const L = landscape(v, { n: 70 });
+  const d = DATA.make('moons', 110, 0.18, 3), dom = DATA.gens.moons.dom;
+  const m = SVM.fitSVC(d.X, d.y, { kernel: 'rbf', C: 2, gamma: 1.5 });
+  L.update(m, d.X, d.y, dom);
+});
+
+/* ===== Definición: ¿qué frontera elegirías? ===== */
+safe('elige', () => {
+  const d = DATA.iris(1, 0), X = d.X, y = d.y;
+  const p = new Plot2D($('c-elige'), { dom: [0, 5.5, 0, 2], aspect: 0.56, xlabel: 'largo del pétalo (cm)', ylabel: 'ancho del pétalo (cm)' });
+  const svm = SVM.fitSVC(X, y, { kernel: 'linear', C: 1e6 });
+  const half = 1 / norm(svm.w);
+  $('e-svm').textContent = fmt(half) + ' cm';
+  const mkLine = (m, c) => [[0, c], [5.5, m * 5.5 + c]];
+  const lines = { a: mkLine(5, -20), b: mkLine(1, -1.8), c: mkLine(0.1, 0.5) };
+  let mine = [[1.2, 1.75], [4.6, 0.35]], mode = 'a', drag = -1;
+  function stats(L) {
+    const [P, Q] = L, dx = Q[0] - P[0], dy = Q[1] - P[1], len = Math.hypot(dx, dy);
+    const s = X.map(x => (dx * (x[1] - P[1]) - dy * (x[0] - P[0])) / len);
+    let ok1 = 0, ok2 = 0; s.forEach((v, i) => { if (v * y[i] > 0) ok1++; if (v * y[i] < 0) ok2++; });
+    const sign = ok1 >= ok2 ? 1 : -1, err = X.length - Math.max(ok1, ok2);
+    let best = Infinity, bi = 0; s.forEach((v, i) => { if (Math.abs(v) < best) { best = Math.abs(v); bi = i; } });
+    return { err, dist: best, bi, fn: q => sign * (dx * (q[1] - P[1]) - dy * (q[0] - P[0])) / len, P, Q, len };
+  }
+  function draw() {
+    p.clear();
+    if (mode === 'svm') p.field(svm.decision, { scale: 0.6 });
+    else {
+      const L = mode === 'mia' ? mine : lines[mode], S = stats(L);
+      p.compute(S.fn); p.regions({ scale: 0.6, strength: 0.8 });
+      p.clipStart();
+      Object.entries(lines).forEach(([k, l]) => { if (k !== mode) p.line(l[0][0], l[0][1], l[1][0], l[1][1], { color: '#777', width: 1.2, dash: [4, 5] }); });
+      const ex = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      const e1 = ex(L[0], L[1], -5), e2 = ex(L[0], L[1], 6);
+      p.line(e1[0], e1[1], e2[0], e2[1], { width: 2.8 });
+      // Segmento perpendicular hasta el punto más cercano
+      const q = X[S.bi], ux = (S.Q[0] - S.P[0]) / S.len, uy = (S.Q[1] - S.P[1]) / S.len, t = (q[0] - S.P[0]) * ux + (q[1] - S.P[1]) * uy;
+      p.line(q[0], q[1], S.P[0] + t * ux, S.P[1] + t * uy, { color: COL.red, width: 2, dash: [3, 3] });
+      p.clipEnd();
+    }
+    p.points(X, y, { sv: mode === 'svm' ? new Set(svm.support) : undefined, r: 5 });
+    if (mode === 'mia') mine.forEach(h => { const g = p.g; g.save(); g.beginPath(); g.arc(p.px(h[0]), p.py(h[1]), 9, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); g.restore(); });
+    p.axes();
+    const S = mode === 'svm' ? { err: 0, dist: half } : stats(mode === 'mia' ? mine : lines[mode]);
+    $('e-sep').textContent = S.err === 0 ? 'Sí' : 'No';
+    $('e-err').textContent = S.err;
+    $('e-dist').textContent = fmt(S.dist) + ' cm';
+    const name = { a: 'La recta A', b: 'La recta B', c: 'La recta C', mia: 'Tu recta' }[mode];
+    $('e-msg').textContent = mode === 'svm'
+      ? `El SVM separa las dos especies dejando ${fmt(half)} cm libres a cada lado. Ninguna otra recta consigue más: es el hiperplano óptimo, y lo sostienen sólo ${svm.sv.length} flores (los anillos rojos).`
+      : S.err > 0 ? `${name} no separa las dos especies: deja ${S.err} ${S.err === 1 ? 'flor' : 'flores'} en el lado equivocado.`
+      : `${name} separa las dos especies, pero pasa a sólo ${fmt(S.dist)} cm de la flor más cercana (línea roja). El SVM consigue ${fmt(half)} cm.`;
+  }
+  p.onDraw = draw;
+  p.handlers = {
+    down(e) { if (mode !== 'mia') return; drag = mine.findIndex(h => Math.hypot(p.px(h[0]) - p.px(e.x), p.py(h[1]) - p.py(e.y)) < 18); },
+    move(e) { if (drag < 0 || !p.dragging) return; mine[drag] = [Math.max(0, Math.min(5.5, e.x)), Math.max(0, Math.min(2, e.y))]; draw(); },
+    up() { drag = -1; }
+  };
+  seg('elige-btns', v => { mode = v; draw(); });
+  draw();
+});
+
+/* ===== Hiperplano 2D ===== */
+safe('hiperplano', () => {
+  const p = new Plot2D($('c-hip'), { dom: [-4, 4, -3, 3], aspect: 0.75, xlabel: 'X₁', ylabel: 'X₂' });
+  let probe = [1.2, 1.4], drag = false;
+  const r = { b0: null, b1: null, b2: null };
+  const draw = frame(() => {
+    const b0 = r.b0.v, b1 = r.b1.v, b2 = r.b2.v, nb = Math.hypot(b1, b2), f = x => b0 + b1 * x[0] + b2 * x[1];
+    p.clear();
+    if (nb > 1e-9) {
+      p.compute(x => f(x) / nb); p.regions({ scale: 1.5 }); p.contour(0, { width: 3 });
+      const foot = [-b0 * b1 / (nb * nb), -b0 * b2 / (nb * nb)], tip = [foot[0] + b1 / nb * 1.2, foot[1] + b2 / nb * 1.2];
+      p.clipStart(); p.line(foot[0], foot[1], tip[0], tip[1], { color: COL.red, width: 3 });
+      const g = p.g, a = Math.atan2(-(tip[1] - foot[1]), tip[0] - foot[0]), X = p.px(tip[0]), Y = p.py(tip[1]);
+      g.save(); g.fillStyle = COL.red; g.beginPath(); g.moveTo(X, Y); g.lineTo(X - 13 * Math.cos(a - 0.4), Y - 13 * Math.sin(a - 0.4)); g.lineTo(X - 13 * Math.cos(a + 0.4), Y - 13 * Math.sin(a + 0.4)); g.fill(); g.restore();
+      p.text('lado positivo', tip[0], tip[1], { color: '#ff8a8a', dx: 10, dy: -10, size: 15 });
+      // perpendicular desde la sonda
+      const v = f(probe) / nb, fx = [probe[0] - v * b1 / nb, probe[1] - v * b2 / nb];
+      p.line(probe[0], probe[1], fx[0], fx[1], { color: '#fff', width: 1.5, dash: [4, 4] });
+      p.clipEnd();
+    }
+    const g = p.g; g.save(); g.beginPath(); g.arc(p.px(probe[0]), p.py(probe[1]), 9, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); g.restore();
+    p.axes();
+    const val = f(probe), sgn = n => (n < 0 ? '(' + fmt(n) + ')' : fmt(n));
+    const side = Math.abs(val) < 1e-9 ? 'sobre el hiperplano' : val > 0 ? '<span class="pos">&gt; 0: lado positivo</span>' : '<span class="neg">&lt; 0: lado negativo</span>';
+    $('h-formula').innerHTML = nb < 1e-9 ? 'Con β₁ = β₂ = 0 no hay recta: todo el plano tiene el mismo signo.'
+      : `β₀ + β₁X₁ + β₂X₂<br>= ${fmt(b0)} + ${sgn(b1)}·${sgn(probe[0])} + ${sgn(b2)}·${sgn(probe[1])}<br>= <strong>${fmt(val)}</strong> ${side}`;
+    $('h-dist').textContent = nb < 1e-9 ? '—' : fmt(val / nb);
+  });
+  r.b0 = range('h-b0', v => fmt(v, 1), draw); r.b1 = range('h-b1', v => fmt(v, 1), draw); r.b2 = range('h-b2', v => fmt(v, 1), draw);
+  p.onDraw = draw;
+  p.handlers = {
+    down(e) { drag = Math.hypot(p.px(probe[0]) - p.px(e.x), p.py(probe[1]) - p.py(e.y)) < 22; if (!drag && e.inside) { probe = [e.x, e.y]; drag = true; draw(); } },
+    move(e) { if (!drag || !p.dragging) return; probe = [Math.max(-4, Math.min(4, e.x)), Math.max(-3, Math.min(3, e.y))]; draw(); },
+    up() { drag = false; }
+  };
+  draw();
+});
+
+/* ===== Hiperplano 3D ===== */
+safe('hiperplano3d', () => {
+  const v = new View3D($('v-hip'), { theta: -0.7, phi: 1.1, radius: 7.4, target: [0, 0, 0] });
+  if (!v.ok) return;
+  const H = 1.5; axesBox(v, { h: H, x: 'X₁', y: 'X₂', z: 'X₃', zmin: -H, zmax: H });
+  const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2 * H, 2 * H, 2 * H)), new THREE.LineBasicMaterial({ color: 0x3a3a3a })); v.add(box);
+  const r = DATA.rng(7), pts = Array.from({ length: 240 }, () => [(r() * 2 - 1) * 1.35, (r() * 2 - 1) * 1.35, (r() * 2 - 1) * 1.35]);
+  const S = spheres(v, 0.045);
+  const pgeo = new THREE.BufferGeometry(), plane = new THREE.Mesh(pgeo, new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
+  const ogeo = new THREE.BufferGeometry(), outline = new THREE.LineLoop(ogeo, new THREE.LineBasicMaterial({ color: 0xff5050 }));
+  v.add(plane); v.add(outline);
+  const R = {};
+  const upd = frame(() => {
+    const b = [R.b0.v, R.b1.v, R.b2.v, R.b3.v], f = q => b[0] + b[1] * q[0] + b[2] * q[1] + b[3] * q[2];
+    let np = 0;
+    S.set(pts.map(q => { const s = f(q) > 0; if (s) np++; return { u: q[0], v: q[1], w: q[2], c: s ? '#ffc928' : '#3d9bff' }; }));
+    $('h3-pos').textContent = np; $('h3-neg').textContent = pts.length - np;
+    // Polígono intersección del plano con el cubo
+    const cs = []; for (const a of [-H, H]) for (const c of [-H, H]) { cs.push([[-H, a, c], [H, a, c]], [[a, -H, c], [a, H, c]], [[a, c, -H], [a, c, H]]); }
+    const I = [];
+    cs.forEach(([A, B]) => { const fa = f(A), fb = f(B); if (fa * fb < 0) { const t = fa / (fa - fb); I.push(A.map((x, k) => x + (B[k] - x) * t)); } });
+    const n = [b[1], b[2], b[3]], nn = Math.hypot(...n);
+    if (I.length < 3 || nn < 1e-9) { plane.visible = outline.visible = false; v.dirty = true; return; }
+    plane.visible = outline.visible = true;
+    const cen = I.reduce((s, q) => s.map((x, k) => x + q[k] / I.length), [0, 0, 0]);
+    const nu = n.map(x => x / nn), ref = Math.abs(nu[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    const cr = (a, c) => [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
+    const e1 = cr(nu, ref), e2 = cr(nu, e1);
+    I.sort((a, c) => { const da = a.map((x, k) => x - cen[k]), dc = c.map((x, k) => x - cen[k]); return Math.atan2(SVM.dot(da, e2), SVM.dot(da, e1)) - Math.atan2(SVM.dot(dc, e2), SVM.dot(dc, e1)); });
+    const tri = []; const P = q => V3(q[0], q[1], q[2]);
+    for (let i = 1; i < I.length - 1; i++) [cen, I[i], I[i + 1]].forEach(q => { const w = P(q); tri.push(w.x, w.y, w.z); });
+    pgeo.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3)); pgeo.computeBoundingSphere();
+    ogeo.setFromPoints(I.map(P)); v.dirty = true;
+  });
+  ['b0', 'b1', 'b2', 'b3'].forEach(k => R[k] = range('h3-' + k, x => fmt(x, 1), upd));
+  upd();
+});
+
+/* ===== Margen y vectores de soporte ===== */
+safe('margen', () => {
+  const base = [[1.2, 4.8, 1], [2.0, 6.0, 1], [1.0, 3.4, 1], [2.6, 4.4, 1], [3.0, 5.8, 1], [3.6, 6.6, 1], [1.8, 5.4, 1], [3.9, 5.2, 1], [0.8, 6.3, 1],
+    [6.4, 2.2, -1], [7.4, 3.4, -1], [8.4, 1.4, -1], [6.0, 1.0, -1], [8.8, 3.0, -1], [7.2, 1.8, -1], [9.0, 4.6, -1], [7.9, 4.6, -1], [5.6, 2.9, -1]];
+  let X, y, m, ref = null, dragI = -1, wasSV = false;
+  const reset = () => { X = base.map(r => [r[0], r[1]]); y = base.map(r => r[2]); fit(); };
+  const p = new Plot2D($('c-margen'), { dom: [0, 10, 0, 7], aspect: 0.7, xlabel: 'x₁', ylabel: 'x₂' });
+  const separable = () => X.every((x, i) => y[i] * m.decision(x) > 0.97);
+  function fit() { m = SVM.fitSVC(X, y, { kernel: 'linear', C: 1e5, maxIter: 40000 }); }
+  function draw() {
+    p.clear(); p.field(m.decision, { scale: 0.8 });
+    p.points(X, y, { sv: new Set(m.support), r: 6.5 });
+    if (dragI >= 0) { const g = p.g; g.save(); g.beginPath(); g.arc(p.px(X[dragI][0]), p.py(X[dragI][1]), 15, 0, 7); g.strokeStyle = '#fff'; g.setLineDash([3, 3]); g.lineWidth = 1.5; g.stroke(); g.restore(); }
+    p.axes();
+    const nw = norm(m.w);
+    $('m-width').textContent = fmt(2 / nw);
+    $('m-nsv').textContent = m.sv.length;
+    $('m-free').textContent = X.length - m.sv.length;
+  }
+  p.onDraw = draw;
+  const msg = (t, warn) => { const el = $('m-msg'); el.textContent = t; el.classList.toggle('warn', !!warn); };
+  p.handlers = {
+    down(e) { dragI = p.hit(X, e.e, 16); if (dragI >= 0) { ref = { w: m.w.slice(), b: m.b }; wasSV = m.support.includes(dragI); draw(); } },
+    move(e) {
+      if (dragI < 0 || !p.dragging) return;
+      X[dragI] = [Math.max(0.1, Math.min(9.9, e.x)), Math.max(0.1, Math.min(6.9, e.y))];
+      fit(); draw();
+      const changed = Math.abs(m.w[0] - ref.w[0]) + Math.abs(m.w[1] - ref.w[1]) + Math.abs(m.b - ref.b) > 1e-3;
+      if (!separable()) msg('Ahora ninguna recta puede separar las dos clases sin errores. El margen duro deja de tener solución: es justo el problema de la siguiente sección. Pulsa «Restaurar los puntos».', true);
+      else if (!changed) msg('Has movido un punto que no es vector de soporte: la frontera no ha cambiado nada. Ese punto no forma parte de la solución.');
+      else if (wasSV) msg('Has movido un vector de soporte: la frontera y el margen se han recalculado para seguirlo.');
+      else msg('Este punto ha invadido la calle y se ha convertido en vector de soporte: ahora sí empuja la frontera.');
+    },
+    up() { dragI = -1; draw(); }
+  };
+  $('m-reset').onclick = () => { reset(); draw(); msg('Puntos restaurados. Arrastra uno para empezar.'); };
+  reset(); draw();
+});
+
+/* ===== Hard margin y outliers ===== */
+safe('hard', () => {
+  const d = DATA.iris(1, 0), outs = [null, [3.4, 1.3], [3.2, 0.8]];
+  const p = new Plot2D($('c-hard'), { dom: [0, 5.5, 0, 2], aspect: 0.52, xlabel: 'largo del pétalo (cm)', ylabel: 'ancho del pétalo (cm)' });
+  const fitWith = o => { const X = d.X.slice(), y = d.y.slice(); if (o) { X.push(o); y.push(1); } const m = SVM.fitSVC(X, y, { kernel: 'linear', C: 1e6, maxIter: 30000 }); const sep = X.every((x, i) => y[i] * m.decision(x) > 0.97); return { X, y, m, sep }; };
+  const base = fitWith(null), w0 = 2 / norm(base.m.w);
+  let sc = 0, cur = base;
+  function draw() {
+    p.clear();
+    if (cur.sep) p.field(cur.m.decision, { scale: 0.6 });
+    p.points(cur.X, cur.y, { sv: cur.sep ? new Set(cur.m.support) : undefined, r: 5 });
+    p.axes();
+    const o = outs[sc];
+    if (o) { p.text('outlier', o[0], o[1], { color: '#fff', dx: -14, dy: -26, align: 'right', size: 16, bg: 'rgba(0,0,0,.6)' }); p.line(o[0] - 0.33, o[1] + 0.13, o[0] - 0.06, o[1] + 0.03, { width: 1.5 }); }
+    if (!cur.sep) p.text('¡Imposible!', 0.35, 1.05, { color: COL.red, size: 34 });
+    const w = cur.sep ? 2 / norm(cur.m.w) : NaN;
+    $('hd-width').textContent = cur.sep ? fmt(w) + ' cm' : 'sin solución';
+    $('hd-rel').textContent = cur.sep ? pct(w / w0) : '—';
+    const el = $('hd-msg');
+    el.classList.toggle('warn', sc > 0);
+    el.textContent = sc === 0 ? `Con los datos limpios, el margen duro deja una calle de ${fmt(w0)} cm. Todo funciona.`
+      : sc === 1 ? 'Una sola flor amarilla metida entre las azules basta para que no exista ninguna recta que deje cada clase en su lado. El problema del margen duro no tiene solución.'
+      : `Un solo punto ha estrechado la calle de ${fmt(w0)} cm a ${fmt(w)} cm: un ${pct(w / w0)} de lo que era. La frontera queda pegada a las flores azules y depende casi por completo de ese outlier.`;
+  }
+  p.onDraw = draw;
+  seg('hard-btns', v => { sc = +v; cur = sc ? fitWith(outs[sc]) : base; draw(); });
+  draw();
+});
+
+/* ===== Soft margin y C ===== */
+safe('soft', () => {
+  const d = DATA.iris(1, 2), S = SVM.scaler(d.X), Xs = d.X.map(S.t), y = d.y;
+  const p = new Plot2D($('c-soft'), { dom: [2.9, 7.1, 0.9, 2.6], aspect: 0.56, xlabel: 'largo del pétalo (cm)', ylabel: 'ancho del pétalo (cm)' });
+  const xi = m => Xs.reduce((s, x, i) => s + Math.max(0, 1 - y[i] * m.decision(x)), 0);
+  const lo = SVM.fitSVC(Xs, y, { kernel: 'linear', C: 1e-3 }), hi = SVM.fitSVC(Xs, y, { kernel: 'linear', C: 1e3, maxIter: 200000 });
+  const wL = Math.log(2 / norm(hi.w)), wH = Math.log(2 / norm(lo.w)), xL = Math.log(xi(hi) + 1e-3), xH = Math.log(xi(lo));
+  const rel = (v, a, b) => Math.max(3, Math.min(100, 100 * (v - a) / (b - a)));
+  let m;
+  const draw = frame(() => {
+    m = SVM.fitSVC(Xs, y, { kernel: 'linear', C: P10(rc.v), maxIter: 200000 });
+    p.clear(); p.field(x => m.decision(S.t(x)), { scale: 0.8 });
+    p.points(d.X, y, { sv: new Set(m.support), r: 5 }); p.axes();
+    let inS = 0, err = 0; Xs.forEach((x, i) => { const v = y[i] * m.decision(x); if (v < 0) err++; else if (v < 1 - 1e-6) inS++; });
+    $('s-nsv').textContent = m.sv.length; $('s-in').textContent = inS; $('s-err').textContent = err; $('s-acc').textContent = pct(1 - err / Xs.length);
+    $('s-bw').style.width = rel(Math.log(2 / norm(m.w)), wL, wH) + '%';
+    $('s-bv').style.width = rel(Math.log(xi(m) + 1e-3), xL, xH) + '%';
+  });
+  const rc = range('s-c', v => fmtG(P10(v)), draw);
+  $('s-p1').onclick = () => { rc.set(0); draw(); };
+  $('s-p100').onclick = () => { rc.set(2); draw(); };
+  p.onDraw = draw; draw();
+});
+
+/* ===== Escalado ===== */
+safe('escalado', () => {
+  const B = [[1, 50], [5, 20], [3, 80], [5, 60]], y = [-1, -1, 1, 1];
+  const pr = new Plot2D($('c-raw'), { dom: [0, 6, 0, 90], aspect: 0.8, xlabel: 'x₁', ylabel: 'x₂' });
+  const ps = new Plot2D($('c-sc'), { dom: [-2, 2, -2, 2], aspect: 0.8, xlabel: 'x₁ escalada', ylabel: 'x₂ escalada' });
+  const infl = (w, sd) => Math.abs(w[0] * sd[0]) / (Math.abs(w[0] * sd[0]) + Math.abs(w[1] * sd[1]));
+  const draw = frame(() => {
+    const k = P10(rk.v), X = B.map(r => [r[0] * k, r[1]]);
+    const mr = SVM.fitSVC(X, y, { kernel: 'linear', C: 100 }), S = SVM.scaler(X), Xs = X.map(S.t), ms = SVM.fitSVC(Xs, y, { kernel: 'linear', C: 100 });
+    pr.setDom([0, 6 * k, 0, 90]);
+    pr.clear(); pr.field(mr.decision); pr.points(X, y, { sv: new Set(mr.support), r: 7 }); pr.axes();
+    ps.clear(); ps.field(ms.decision); ps.points(Xs, y, { sv: new Set(ms.support), r: 7 }); ps.axes();
+    const a = infl(mr.w, S.sd), b = infl(ms.w, S.sd.map(() => 1));
+    $('sc-msg').innerHTML = `Importancia de x₁ en la decisión: <strong>${pct(a)}</strong> sin escalar frente a <strong>${pct(b)}</strong> con escalado. ` +
+      (Math.abs(rk.v) < 0.03 ? 'Sin escalar, la frontera es casi horizontal: la decide x₂, que tiene los números grandes.' : 'Al cambiar la unidad de x₁, el modelo sin escalar cambia; el escalado no se entera.');
+  });
+  const rk = range('e-k', v => fmtG(P10(v)), draw);
+  pr.onDraw = draw; ps.onDraw = draw; draw();
+});
+
+/* ===== No lineal: de 1D a 2D ===== */
+safe('nolineal', () => {
+  const xs = [-4, -3, -2, -1, 0, 1, 2, 3, 4], y = [-1, -1, 1, 1, 1, 1, 1, -1, -1];
+  const m = SVM.fitSVC(xs.map(x => [x, x * x]), y, { kernel: 'linear', C: 1000 });
+  const [w1, w2] = m.w, b = m.b, disc = w1 * w1 - 4 * w2 * b, roots = disc >= 0 ? [(-w1 - Math.sqrt(disc)) / (2 * w2), (-w1 + Math.sqrt(disc)) / (2 * w2)].sort((a, c) => a - c) : [];
+  const p = new Plot2D($('c-lift1d'), { dom: [-4.6, 4.6, -1.5, 17.5], aspect: 0.62, xlabel: 'x₁', ylabel: 'x₂ = x₁²' });
+  let t = 0;
+  function draw() {
+    p.clear(); p.axes();
+    const g = p.g;
+    if (t > 0.02) { // parábola
+      g.save(); g.globalAlpha = t * 0.5; g.strokeStyle = '#888'; g.lineWidth = 1.5; g.beginPath();
+      for (let x = -4.6; x <= 4.6; x += 0.05) { const X = p.px(x), Y = p.py(t * x * x); x === -4.6 ? g.moveTo(X, Y) : g.lineTo(X, Y); } g.stroke(); g.restore();
+    }
+    p.line(-4.6, 0, 4.6, 0, { color: '#666', width: 1 });
+    if (t >= 0.5) { // recta separadora vista con la elevación actual: w1 x + w2 (y/t) + b = 0
+      const a = Math.min(1, (t - 0.5) * 2.5), yl = x => -t * (w1 * x + b) / w2;
+      p.clipStart(); p.line(-4.6, yl(-4.6), 4.6, yl(4.6), { width: 3, alpha: a }); p.clipEnd();
+      roots.forEach(r => { p.line(r, -0.9, r, 0.9, { color: COL.red, width: 3, alpha: a }); p.line(r, 0, r, t * r * r, { color: COL.red, width: 1, dash: [3, 4], alpha: a }); });
+    }
+    xs.forEach((x, i) => p.point(x, t * x * x, y[i], { r: 7 }));
+    if (t >= 0.5) roots.forEach(r => p.text('x = ' + fmt(r, 1), r, -0.9, { color: '#ff8a8a', dy: 12, align: 'center', size: 13 }));
+    $('l-msg').textContent = t < 0.5 ? 'En 1D no existe ningún punto de corte que separe las clases: los azules están a los dos lados.'
+      : `Con la nueva variable, una recta separa las clases. Vista de nuevo en 1D, equivale a dos umbrales: x ≈ ${fmt(roots[0], 1)} y x ≈ ${fmt(roots[1], 1)}.`;
+  }
+  const rt = range('l-t', v => pct(v), v => { t = v; draw(); });
+  $('l-play').onclick = () => { const from = t, to = t > 0.5 ? 0 : 1; if (reduce) { t = to; rt.set(t); draw(); return; } animate(1400, k => { t = from + (to - from) * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); rt.set(t); draw(); }); };
+  p.onDraw = draw; draw();
+});
+
+/* ===== Calculadora de PolynomialFeatures ===== */
+safe('polyfeat', () => {
+  const comb = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+  const upd = () => {
+    const n = rn.v, d = rd.v, c = comb(n + d, d);
+    $('pf-out').textContent = nf.format(c);
+    const all = [1, 2, 3, 4, 5, 6].map(k => comb(n + k, k)), mx = Math.log10(all[5] + 1);
+    $('pf-bars').innerHTML = all.map((v, i) => `<div class="bar"><span>Grado ${i + 1}: ${nf.format(v)}</span><i style="width:${Math.max(1, 100 * Math.log10(v + 1) / mx)}%;background:${i + 1 === d ? 'var(--red)' : '#5a5a5a'}"></i></div>`).join('') + '<p class="cap">Barras en escala logarítmica: cada marca de anchura es multiplicar, no sumar.</p>';
+  };
+  const rn = range('pf-n', v => v, upd), rd = range('pf-d', v => v, upd); upd();
+});
+
+/* ===== Truco del kernel: elevar los círculos ===== */
+safe('truco', () => {
+  const H = 1.5, p = new Plot2D($('c-trick2d'), { dom: [-1.5, 1.5, -1.5, 1.5], aspect: 1, xlabel: 'x₁', ylabel: 'x₂' });
+  const v = new View3D($('v-trick'), { theta: -0.6, phi: 1.08, radius: 8.6, target: [0, 0.85, 0] });
+  let seed = 21, d, m, t = 0, surf, plane, ring, floor, S;
+  const lift = q => q[0] * q[0] + q[1] * q[1];
+  if (v.ok) {
+    axesBox(v, { h: H, x: 'x₁', y: 'x₂', z: 'z = x₁² + x₂²', zmin: 0, zmax: 2.3 });
+    surf = surface(v, 46, H, { opacity: 0.28, step: 3, wire: 0.25, polar: true });
+    surf.update((a, b) => { const z = a * a + b * b; return [z, 0.55, 0.55, 0.6]; });
+    plane = surface(v, 16, H, { opacity: 0.4, step: 3, wire: 0.3, polar: true });
+    ring = segLines(v, 0xffffff); floor = segLines(v, 0xff2a2a); S = spheres(v, 0.05);
+  }
+  function fit() {
+    d = DATA.make('circles', 160, rn.v, seed);
+    m = SVM.fitSVC(d.X.map(q => [q[0], q[1], lift(q)]), d.y, { kernel: 'linear', C: 10 });
+  }
+  const g2 = q => m.decision([q[0], q[1], lift(q)]);
+  function draw2d() { p.clear(); p.compute(g2); p.regions({ scale: 0.5, strength: 0.8 }); p.contour(0, { color: COL.red, width: 3 }); p.points(d.X, d.y, { r: 4.5 }); p.axes(); }
+  function draw3d() {
+    if (!v.ok) return;
+    const [w1, w2, w3] = m.w, b = m.b, zp = (a, c) => -(w1 * a + w2 * c + b) / w3;
+    S.set(d.X.map((q, i) => ({ u: q[0], v: q[1], w: t * lift(q), c: d.y[i] > 0 ? '#ffc928' : '#3d9bff' })));
+    surf.visible = $('t-surf').checked;
+    const show = $('t-plane').checked;
+    plane.update((a, c) => [Math.max(-0.2, Math.min(2.6, zp(a, c))), 1, 0.25, 0.25]);
+    plane.mesh.material.opacity = 0.42 * Math.min(1, t * 1.6); plane.visible = show && t > 0.02;
+    const gg = (a, c) => w1 * a + w2 * c + w3 * (a * a + c * c) + b;
+    ring.set(t > 0.98 && show ? contour3D(gg, H, 90, 0, (a, c) => a * a + c * c) : []);
+    floor.set(contour3D(gg, H, 90, 0, () => 0.01));
+    v.dirty = true;
+  }
+  const rn = range('t-noise', x => fmt(x), () => { fit(); draw2d(); draw3d(); });
+  const rt = range('t-lift', x => pct(x), x => { t = x; draw3d(); });
+  $('t-surf').onchange = draw3d; $('t-plane').onchange = draw3d;
+  $('t-new').onclick = () => { seed++; fit(); draw2d(); draw3d(); };
+  $('t-play').onclick = () => { const from = t, to = t > 0.5 ? 0 : 1; $('t-play').textContent = to ? 'Bajar los datos' : 'Elevar los datos'; if (reduce) { t = to; rt.set(t); draw3d(); return; } animate(1800, k => { t = from + (to - from) * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); rt.set(t); draw3d(); }); };
+  p.onDraw = draw2d; fit(); draw2d(); draw3d();
+});
+
+/* ===== La campana RBF ===== */
+safe('bell', () => {
+  const H = 1.5, d = DATA.make('circles', 140, 0.08, 5);
+  const p = new Plot2D($('c-bell2d'), { dom: [-1.5, 1.5, -1.5, 1.5], aspect: 1, xlabel: 'x₁', ylabel: 'x₂' });
+  const v = new View3D($('v-bell'), { theta: -0.6, phi: 1.1, radius: 7.4, target: [0, 0.7, 0] });
+  let L = [0, 0], drag = false, surf, cut, ring, floor, S, mark;
+  const Z = 2;
+  if (v.ok) {
+    axesBox(v, { h: H, x: 'x₁', y: 'x₂', z: 'parecido con la referencia', zmin: 0, zmax: Z + 0.1 });
+    surf = surface(v, 60, H, { opacity: 0.55, step: 4, wire: 0.25 });
+    cut = new THREE.Mesh(new THREE.PlaneGeometry(2 * H, 2 * H), new THREE.MeshBasicMaterial({ color: 0xdddddd, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }));
+    cut.rotation.x = -Math.PI / 2; v.add(cut);
+    ring = segLines(v, 0xffffff); floor = segLines(v, 0xff2a2a); S = spheres(v, 0.05);
+    mark = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshLambertMaterial({ color: 0xff2a2a })); v.add(mark);
+  }
+  const k = q => Math.exp(-P10(rg.v) * ((q[0] - L[0]) ** 2 + (q[1] - L[1]) ** 2));
+  const draw = frame(() => {
+    const h = rh.v, zs = d.X.map(k);
+    let up = 0; zs.forEach((z, i) => { if ((z > h ? 1 : -1) === d.y[i]) up++; });
+    const dir = up >= d.X.length / 2 ? 1 : -1, a = Math.max(up, d.X.length - up) / d.X.length;
+    $('b-acc').textContent = pct(a);
+    p.clear(); p.compute(q => dir * (k(q) - h) * 3); p.regions({ scale: 1, strength: 0.8 }); p.contour(0, { color: COL.red, width: 3 });
+    p.points(d.X, d.y, { r: 4.5 });
+    const g = p.g; g.save(); g.beginPath(); g.arc(p.px(L[0]), p.py(L[1]), 10, 0, 7); g.fillStyle = COL.red; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.restore();
+    p.axes();
+    if (!v.ok) return;
+    surf.update((u, w) => { const z = k([u, w]); const c = 0.2 + 0.8 * z; return [z * Z, c, c * 0.55 + 0.1, c * 0.5 + 0.1]; });
+    cut.position.y = h * Z;
+    const kk = (u, w) => k([u, w]) - h;
+    ring.set(contour3D(kk, H, 80, 0, () => h * Z + 0.005)); floor.set(contour3D(kk, H, 80, 0, () => 0.01));
+    S.set(d.X.map((q, i) => ({ u: q[0], v: q[1], w: zs[i] * Z + 0.02, c: d.y[i] > 0 ? '#ffc928' : '#3d9bff' })));
+    mark.position.copy(V3(L[0], L[1], 0.02)); v.dirty = true;
+  });
+  const rg = range('b-g', x => fmtG(P10(x)), draw), rh = range('b-h', x => fmt(x), draw);
+  p.onDraw = draw;
+  p.handlers = {
+    down(e) { drag = Math.hypot(p.px(L[0]) - p.px(e.x), p.py(L[1]) - p.py(e.y)) < 24; if (!drag && e.inside) { L = [e.x, e.y]; drag = true; draw(); } },
+    move(e) { if (!drag || !p.dragging) return; L = [Math.max(-1.5, Math.min(1.5, e.x)), Math.max(-1.5, Math.min(1.5, e.y))]; draw(); },
+    up() { drag = false; }
+  };
+  draw();
+});
+
+/* ===== Laboratorio ===== */
+safe('lab', () => {
+  const st = { kind: 'moons', seed: 1, add: 1, X: [], y: [], Xt: [], yt: [], dom: DATA.gens.moons.dom };
+  const p = new Plot2D($('c-lab'), { dom: st.dom, aspect: 0.75, xlabel: 'x₁', ylabel: 'x₂' });
+  const v = new View3D($('v-lab'), { theta: -0.6, phi: 0.98, radius: 7.9, target: [0, -0.1, 0] });
+  const L = v.ok ? landscape(v, { n: 64 }) : null;
+  let kernel = 'rbf', m = null;
+  const regen = () => {
+    const g = DATA.gens[st.kind]; st.dom = g.dom; p.setDom(g.dom);
+    const a = DATA.make(st.kind, rn.v, rno.v, st.seed), b = DATA.make(st.kind, 300, rno.v, st.seed + 1000);
+    st.X = a.X; st.y = a.y; st.Xt = b.X; st.yt = b.y;
+  };
+  const ctlState = () => {
+    $('lab-gw').classList.toggle('off', kernel === 'linear' || $('lab-scale').checked);
+    $('lab-polyw').classList.toggle('off', kernel !== 'poly');
+  };
+  const msg = (t, w) => { const el = $('lab-msg'); el.textContent = t; el.classList.toggle('warn', !!w); };
+  const run = frame(() => {
+    ctlState();
+    const ok = st.y.includes(1) && st.y.includes(-1);
+    if (!ok) {
+      m = null; p.clear(); p.points(st.X, st.y, { r: 5.5 }); p.axes();
+      ['lab-acc', 'lab-tacc', 'lab-nsv', 'lab-ms'].forEach(id => $(id).textContent = '—');
+      msg('Añade puntos de las dos clases haciendo clic en el gráfico; elige la clase con los botones de «Al hacer clic se añade».');
+      return;
+    }
+    const opts = { kernel, C: P10(rc.v), gamma: $('lab-scale').checked ? 'scale' : P10(rg.v), degree: rd.v, coef0: rr.v, maxIter: 120000 };
+    m = SVM.fitSVC(st.X, st.y, opts);
+    $('lab-go').textContent = $('lab-scale').checked ? 'scale = ' + fmtG(m.params.gamma) : fmtG(P10(rg.v));
+    p.clear(); p.field(m.decision);
+    if ($('lab-test').checked) p.points(st.Xt, st.yt, { hollow: true, r: 4, alpha: 0.8 });
+    p.points(st.X, st.y, { sv: new Set(m.support), r: 5 }); p.axes();
+    const tr = acc(m, st.X, st.y), te = acc(m, st.Xt, st.yt);
+    const custom = st.custom;
+    $('lab-acc').textContent = pct(tr);
+    $('lab-tacc').textContent = custom ? '—' : pct(te);
+    $('lab-nsv').textContent = m.sv.length + ' (' + fmt(100 * m.sv.length / st.X.length, 0) + ' %)';
+    $('lab-ms').textContent = fmt(m.ms, 1) + ' ms';
+    if (L) L.update(m, st.X, st.y, st.dom);
+    if (!m.converged) msg('El optimizador ha llegado al límite de iteraciones sin converger del todo. Pasa con C muy grande en datos que no se pueden separar: el modelo se esfuerza en un imposible.', true);
+    else if (custom) msg(`Modelo entrenado con tus ${st.X.length} puntos. Sin datos de test no podemos medir cómo generaliza.`);
+    else if (kernel === 'linear' && tr < 0.8) msg('Un kernel lineal sólo puede trazar una recta, y con estos datos ninguna recta sirve. Cambia a polinómico o RBF.', true);
+    else if (tr - te > 0.07) msg(`Sobreajuste: el modelo acierta un ${pct(tr)} con los datos que ha visto, pero sólo un ${pct(te)} con datos nuevos. Prueba a bajar γ o C.`, true);
+    else if (te < 0.8) msg(`Subajuste: un ${pct(te)} en test. El modelo es demasiado simple para estos datos: prueba a subir C o γ, o a cambiar de kernel.`, true);
+    else msg(`Buen equilibrio: ${pct(tr)} en entrenamiento y ${pct(te)} en test. Usa ${m.sv.length} vectores de soporte de ${st.X.length} puntos.`);
+  });
+  const rno = range('lab-noise', x => fmt(x), () => { if (!st.custom) { regen(); run(); } });
+  const rn = range('lab-n', x => x, () => { if (!st.custom) { regen(); run(); } });
+  const rc = range('lab-c', x => fmtG(P10(x)), run), rg = range('lab-g', x => fmtG(P10(x)), run);
+  const rd = range('lab-deg', x => x, run), rr = range('lab-r', x => fmt(x, 1), run);
+  const sData = seg('lab-data', k => { st.kind = k; st.custom = false; regen(); run(); });
+  const sKer = seg('lab-kernel', k => { kernel = k; run(); });
+  seg('lab-add', c => { st.add = +c; });
+  $('lab-test').onchange = run; $('lab-scale').onchange = run;
+  $('lab-regen').onclick = () => { st.seed++; st.custom = false; regen(); run(); };
+  $('lab-clear').onclick = () => { st.X = []; st.y = []; st.custom = true; run(); };
+  p.handlers = {
+    down(e) {
+      if (!e.inside) return;
+      if (e.e.shiftKey) { const i = p.hit(st.X, e.e, 16); if (i >= 0) { st.X.splice(i, 1); st.y.splice(i, 1); } }
+      else { st.X = st.X.concat([[e.x, e.y]]); st.y = st.y.concat([st.add]); }
+      run();
+    }
+  };
+  $('lab-cap').textContent = 'Haz clic en el gráfico para añadir puntos de la clase elegida; con Mayús + clic borras el más cercano. Los anillos rojos son vectores de soporte.';
+  const presets = {
+    lin: { kind: 'blobs', noise: 0.2, n: 120, k: 'linear', C: 0 },
+    poly: { kind: 'moons', noise: 0.15, n: 100, k: 'poly', C: Math.log10(5), d: 3, r: 1, scale: true },
+    poly10: { kind: 'moons', noise: 0.15, n: 100, k: 'poly', C: Math.log10(5), d: 10, r: 100, scale: true },
+    rbf: { kind: 'circles', noise: 0.1, n: 100, k: 'rbf', C: 0, g: 0 },
+    over: { kind: 'moons', noise: 0.3, n: 100, k: 'rbf', C: 2, g: Math.log10(50) },
+    xor: { kind: 'xor', noise: 0.15, n: 120, k: 'linear', C: 0 }
+  };
+  $('lab-presets').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const q = presets[b.dataset.v];
+    st.kind = q.kind; st.custom = false; sData.set(q.kind); rno.set(q.noise); rn.set(q.n);
+    kernel = q.k; sKer.set(q.k); rc.set(q.C);
+    if (q.g !== undefined) rg.set(q.g); if (q.d) rd.set(q.d); if (q.r !== undefined) rr.set(q.r);
+    $('lab-scale').checked = !!q.scale; regen(); run();
+  });
+  p.onDraw = run; regen(); run();
+});
+
+/* ===== C y gamma: rejilla 3x3 ===== */
+safe('cgrid', () => {
+  const tr = DATA.make('moons', 120, 0.25, 11), te = DATA.make('moons', 400, 0.25, 12), dom = DATA.gens.moons.dom;
+  const G = [0.1, 1, 10], Cs = [0.1, 1, 100], host = $('cg-grid');
+  host.innerHTML = '<div></div>' + G.map(g => `<div class="hd">γ = ${fmtG(g)}</div>`).join('') +
+    Cs.map((c, i) => `<div class="rh">C = ${fmtG(c)}</div>` + G.map((g, j) => `<div class="cgcell"><canvas id="cg-${i}-${j}"></canvas><span id="cgl-${i}-${j}"></span></div>`).join('')).join('');
+  Cs.forEach((c, i) => G.forEach((g, j) => {
+    const m = SVM.fitSVC(tr.X, tr.y, { kernel: 'rbf', C: c, gamma: g });
+    const p = new Plot2D($(`cg-${i}-${j}`), { dom, aspect: 0.72, axes: false }); p.cell = 5;
+    p.onDraw = () => { p.clear(); p.field(m.decision, { margins: false }); p.points(tr.X, tr.y, { sv: undefined, r: 2.6 }); };
+    p.onDraw();
+    $(`cgl-${i}-${j}`).textContent = `train ${fmt(100 * acc(m, tr.X, tr.y), 0)} % · test ${fmt(100 * acc(m, te.X, te.y), 0)} %`;
+  }));
+});
+
+/* ===== Curva de validación ===== */
+safe('vcurve', () => {
+  const tr = DATA.make('moons', 150, 0.32, 31), te = DATA.make('moons', 500, 0.32, 32), svg = $('vc-svg');
+  const cache = {};
+  const compute = which => {
+    if (cache[which]) return cache[which];
+    const lo = which === 'gamma' ? -2 : -3, hi = which === 'gamma' ? 3 : 4, n = 26, out = [];
+    for (let k = 0; k < n; k++) {
+      const e = lo + (hi - lo) * k / (n - 1), val = P10(e);
+      const m = SVM.fitSVC(tr.X, tr.y, which === 'gamma' ? { kernel: 'rbf', C: 1, gamma: val } : { kernel: 'rbf', C: val, gamma: 1, maxIter: 60000 });
+      out.push({ e, val, tr: acc(m, tr.X, tr.y), te: acc(m, te.X, te.y) });
+    }
+    return (cache[which] = { out, lo, hi });
+  };
+  const draw = which => {
+    const { out, lo, hi } = compute(which), W = 640, H = 360, l = 54, r = 20, t = 22, b = 48;
+    const X = e => l + (e - lo) / (hi - lo) * (W - l - r), Y = a => t + (1 - (a - 0.5) / 0.5) * (H - t - b);
+    const best = out.reduce((s, q) => (q.te > s.te ? q : s), out[0]);
+    const path = k => out.map((q, i) => (i ? 'L' : 'M') + X(q.e).toFixed(1) + ' ' + Y(Math.max(0.5, q[k])).toFixed(1)).join(' ');
+    let s = '';
+    for (let a = 0.5; a <= 1.001; a += 0.1) s += `<line x1="${l}" x2="${W - r}" y1="${Y(a)}" y2="${Y(a)}" stroke="#262626"/><text x="${l - 8}" y="${Y(a) + 4}" fill="#9a9a9a" font-size="13" text-anchor="end">${fmt(a * 100, 0)} %</text>`;
+    for (let e = lo; e <= hi; e++) s += `<line x1="${X(e)}" x2="${X(e)}" y1="${t}" y2="${H - b}" stroke="#1d1d1d"/><text x="${X(e)}" y="${H - b + 18}" fill="#9a9a9a" font-size="13" text-anchor="middle">${fmtG(P10(e))}</text>`;
+    s += `<text x="${(l + W - r) / 2}" y="${H - 8}" fill="#cfcfcf" font-size="14" text-anchor="middle">${which === 'gamma' ? 'γ (escala logarítmica), con C = 1' : 'C (escala logarítmica), con γ = 1'}</text>`;
+    s += `<line x1="${X(best.e)}" x2="${X(best.e)}" y1="${t}" y2="${H - b}" stroke="#ff2a2a" stroke-dasharray="4 4"/>`;
+    s += `<path d="${path('tr')}" fill="none" stroke="#ffffff" stroke-width="2.5"/><path d="${path('te')}" fill="none" stroke="#ff2a2a" stroke-width="2.5"/>`;
+    const lt = out[out.length - 1], f = out[0];
+    s += `<text x="${X(lt.e) - 4}" y="${Y(lt.tr) - 8}" fill="#fff" font-size="14" text-anchor="end">entrenamiento</text><text x="${X(lt.e) - 4}" y="${Y(Math.max(0.5, lt.te)) + 18}" fill="#ff8a8a" font-size="14" text-anchor="end">test</text>`;
+    s += `<text x="${X(best.e) + 6}" y="${t + 14}" fill="#ff8a8a" font-size="13.5">mejor test: ${pct(best.te)} con ${which === 'gamma' ? 'γ' : 'C'} = ${fmtG(best.val)}</text>`;
+    s += `<text x="${l + 8}" y="${H - b - 10}" fill="#8a8a8a" font-size="13.5">subajuste</text><text x="${W - r - 8}" y="${H - b - 10}" fill="#8a8a8a" font-size="13.5" text-anchor="end">sobreajuste</text>`;
+    if (f.te < 0.5) s += '';
+    svg.innerHTML = s;
+  };
+  seg('vc-param', w => draw(w)); draw('gamma');
+});
+
+/* ===== Platt ===== */
+safe('platt', () => {
+  const d = DATA.make('moons', 200, 0.35, 41), m = SVM.fitSVC(d.X, d.y, { kernel: 'rbf', C: 1, gamma: 1 });
+  const dec = d.X.map(m.decision), P = SVM.platt(dec, d.y), svg = $('pl-svg');
+  const W = 640, H = 360, l = 54, r = 20, t = 20, b = 46, lo = -3, hi = 3;
+  const X = f => l + (Math.max(lo, Math.min(hi, f)) - lo) / (hi - lo) * (W - l - r), Y = q => t + (1 - q) * (H - t - b);
+  const rng = DATA.rng(3);
+  let s = '';
+  for (let q = 0; q <= 1.001; q += 0.25) s += `<line x1="${l}" x2="${W - r}" y1="${Y(q)}" y2="${Y(q)}" stroke="#262626"/><text x="${l - 8}" y="${Y(q) + 4}" fill="#9a9a9a" font-size="13" text-anchor="end">${fmt(q * 100, 0)} %</text>`;
+  for (let f = lo; f <= hi; f++) s += `<text x="${X(f)}" y="${H - b + 18}" fill="#9a9a9a" font-size="13" text-anchor="middle">${fmt(f, 0)}</text>`;
+  s += `<line x1="${X(0)}" x2="${X(0)}" y1="${t}" y2="${H - b}" stroke="#666"/><text x="${X(0) + 5}" y="${H - b - 6}" fill="#9a9a9a" font-size="13">frontera</text>`;
+  dec.forEach((f, i) => { const yy = d.y[i] > 0 ? 1 - rng() * 0.06 : rng() * 0.06; s += `<circle cx="${X(f).toFixed(1)}" cy="${Y(yy).toFixed(1)}" r="3.2" fill="${d.y[i] > 0 ? '#ffc928' : '#3d9bff'}" opacity=".75"/>`; });
+  let path = ''; for (let k = 0; k <= 120; k++) { const f = lo + (hi - lo) * k / 120; path += (k ? 'L' : 'M') + X(f).toFixed(1) + ' ' + Y(P.prob(f)).toFixed(1); }
+  s += `<path d="${path}" fill="none" stroke="#ff2a2a" stroke-width="3"/>`;
+  const f50 = -P.B / P.A;
+  s += `<circle cx="${X(f50)}" cy="${Y(0.5)}" r="5" fill="#fff"/><text x="${X(f50) + 10}" y="${Y(0.5) - 8}" fill="#fff" font-size="13.5">50 %</text>`;
+  s += `<text x="${(l + W - r) / 2}" y="${H - 6}" fill="#cfcfcf" font-size="14" text-anchor="middle">puntuación del SVM (decision_function)</text>`;
+  svg.innerHTML = s;
+  $('pl-cap').textContent = `Cada punto es una observación: arriba las amarillas y abajo las azules, colocadas según su puntuación. La curva roja convierte la puntuación en probabilidad. Cruza el 50 % muy cerca de la frontera, pero no justo en ella: los puntos que caen en ese hueco pueden recibir una predicción y una probabilidad contradictorias.`;
+});
+
+/* ===== class_weight ===== */
+safe('classweight', () => {
+  const mk = (nMaj, nMin, seed) => { const r = DATA.rng(seed), g = () => DATA.gauss(r), X = [], y = [];
+    for (let i = 0; i < nMaj; i++) { X.push([g() * 0.95, g() * 0.95]); y.push(-1); }
+    for (let i = 0; i < nMin; i++) { X.push([1.3 + g() * 0.6, 1.0 + g() * 0.6]); y.push(1); }
+    return { X, y }; };
+  const tr = mk(160, 20, 51), te = mk(800, 100, 52), dom = [-3, 3.6, -3, 3.2];
+  const models = { none: SVM.fitSVC(tr.X, tr.y, { kernel: 'rbf', C: 1, gamma: 0.5 }), balanced: SVM.fitSVC(tr.X, tr.y, { kernel: 'rbf', C: 1, gamma: 0.5, classWeight: 'balanced' }) };
+  const p = new Plot2D($('c-cw'), { dom, aspect: 0.8, xlabel: 'x₁', ylabel: 'x₂' });
+  let mode = 'none';
+  function draw() {
+    const m = models[mode]; p.clear(); p.field(m.decision); p.points(tr.X, tr.y, { sv: new Set(m.support), r: 4.5 }); p.axes();
+    let tp = 0, fn = 0, tn = 0, fp = 0;
+    te.X.forEach((x, i) => { const pr = m.decision(x) >= 0 ? 1 : -1; if (te.y[i] > 0) pr > 0 ? tp++ : fn++; else pr < 0 ? tn++ : fp++; });
+    $('cw-rmin').textContent = pct(tp / (tp + fn)); $('cw-rmaj').textContent = pct(tn / (tn + fp));
+    $('cw-cm').innerHTML = `<div class="h"></div><div class="h">Predicho azul</div><div class="h">Predicho amarillo</div><div class="h">Real azul</div><div class="ok">${tn}</div><div class="ko">${fp}</div><div class="h">Real amarillo</div><div class="ko">${fn}</div><div class="ok">${tp}</div>`;
+  }
+  p.onDraw = draw; seg('cw-mode', v => { mode = v; draw(); }); draw();
+});
+
+/* ===== SVR ===== */
+safe('svr', () => {
+  const gen = {
+    lin: { dom: [0, 2, 3, 11], eps: 2, f(r) { const X = [], y = []; for (let i = 0; i < 50; i++) { const x = 2 * r(); X.push([x]); y.push(4 + 3 * x + DATA.gauss(r)); } return { X, y }; } },
+    quad: { dom: [-1, 1, -0.05, 1], eps: 0.3, f(r) { const X = [], y = []; for (let i = 0; i < 100; i++) { const x = 2 * r() - 1; X.push([x]); y.push(0.2 + 0.1 * x + 0.5 * x * x + DATA.gauss(r) / 10); } return { X, y }; } },
+    sin: { dom: [0, 6.3, -1.7, 1.7], eps: 0.8, f(r) { const X = [], y = []; for (let i = 0; i < 70; i++) { const x = 6.3 * r(); X.push([x]); y.push(Math.sin(x) + DATA.gauss(r) * 0.2); } return { X, y }; } }
+  };
+  let kind = 'lin', kernel = 'linear', D = gen.lin.f(DATA.rng(42));
+  const p = new Plot2D($('c-svr'), { dom: gen.lin.dom, aspect: 0.62, xlabel: 'x₁', ylabel: 'y' });
+  const ctl = () => { $('svr-gw').classList.toggle('off', kernel !== 'rbf'); $('svr-dw').classList.toggle('off', kernel !== 'poly'); };
+  const draw = frame(() => {
+    ctl();
+    const eps = re.v, m = SVM.fitSVR(D.X, D.y, { kernel, C: P10(rc.v), epsilon: eps, gamma: kernel === 'rbf' ? P10(rg.v) : 'scale', degree: rd.v, coef0: kernel === 'poly' ? 1 : 0 });
+    const dom = p.dom, g = p.g;
+    p.clear(); p.axes(); p.clipStart();
+    const xs = []; for (let k = 0; k <= 200; k++) xs.push(dom[0] + (dom[1] - dom[0]) * k / 200);
+    const ys = xs.map(x => m.decision([x]));
+    g.save(); g.beginPath(); xs.forEach((x, k) => k ? g.lineTo(p.px(x), p.py(ys[k] + eps)) : g.moveTo(p.px(x), p.py(ys[k] + eps)));
+    for (let k = xs.length - 1; k >= 0; k--) g.lineTo(p.px(xs[k]), p.py(ys[k] - eps)); g.closePath(); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill(); g.restore();
+    const curve = (off, o) => { g.save(); g.beginPath(); xs.forEach((x, k) => k ? g.lineTo(p.px(x), p.py(ys[k] + off)) : g.moveTo(p.px(x), p.py(ys[k] + off))); g.strokeStyle = '#fff'; g.lineWidth = o.w; g.setLineDash(o.dash || []); g.globalAlpha = o.a || 1; g.stroke(); g.restore(); };
+    curve(eps, { w: 1.5, dash: [6, 5], a: 0.8 }); curve(-eps, { w: 1.5, dash: [6, 5], a: 0.8 }); curve(0, { w: 3 });
+    const sv = new Set(m.support);
+    D.X.forEach((x, i) => p.point(x[0], D.y[i], 1, { r: 4.5, sv: sv.has(i) }));
+    // Flecha de epsilon
+    const xe = dom[0] + (dom[1] - dom[0]) * 0.5, ye = m.decision([xe]);
+    if (eps > 0) { p.line(xe, ye, xe, ye - eps, { color: COL.red, width: 2 }); p.text('ε', xe, ye - eps / 2, { color: '#ff8a8a', dx: 8, size: 20 }); }
+    p.clipEnd();
+    let inT = 0, mae = 0; D.X.forEach((x, i) => { const e = Math.abs(D.y[i] - m.decision(x)); mae += e; if (e < eps - 1e-6) inT++; });
+    $('svr-nsv').textContent = m.sv.length; $('svr-in').textContent = inT + ' de ' + D.X.length; $('svr-mae').textContent = fmt(mae / D.X.length, 3);
+    loss(eps);
+  });
+  const re = range('svr-eps', x => fmt(x, 2), draw), rc = range('svr-c', x => fmtG(P10(x)), draw), rg = range('svr-g', x => fmtG(P10(x)), draw), rd = range('svr-deg', x => x, draw);
+  const setKind = k => { kind = k; D = gen[k].f(DATA.rng(42)); p.setDom(gen[k].dom); re.el.max = gen[k].eps; re.el.step = gen[k].eps / 200; };
+  const sD = seg('svr-data', k => { setKind(k); re.set(Math.min(re.v, gen[k].eps / 4)); draw(); });
+  const sK = seg('svr-kernel', k => { kernel = k; draw(); });
+  const pres = { e15: ['lin', 'linear', 1.5, 0], e05: ['lin', 'linear', 0.5, 0], p100: ['quad', 'poly', 0.1, 2], p001: ['quad', 'poly', 0.1, -2] };
+  $('svr-presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const [k, ke, ep, c] = pres[b.dataset.v]; setKind(k); sD.set(k); kernel = ke; sK.set(ke); re.set(ep); rc.set(c); rd.set(2); draw(); });
+  p.handlers = { down(e) { if (!e.inside) return; if (e.e.shiftKey) { const i = p.hit(D.X.map((x, k) => [x[0], D.y[k]]), e.e, 16); if (i >= 0) { D.X.splice(i, 1); D.y.splice(i, 1); } } else { D.X.push([e.x]); D.y.push(e.y); } draw(); } };
+  // Gráfica de la pérdida
+  function loss(eps) {
+    const svg = $('svr-loss'), W = 640, H = 300, l = 40, r = 20, t = 18, b = 42, R = Math.max(1, eps * 4), top = R;
+    const X = e => l + (e + R) / (2 * R) * (W - l - r), Y = v => t + (1 - Math.min(top, v) / top) * (H - t - b);
+    let sq = '', ei = ''; for (let k = 0; k <= 160; k++) { const e = -R + 2 * R * k / 160; sq += (k ? 'L' : 'M') + X(e).toFixed(1) + ' ' + Y(e * e).toFixed(1); ei += (k ? 'L' : 'M') + X(e).toFixed(1) + ' ' + Y(Math.max(0, Math.abs(e) - eps)).toFixed(1); }
+    svg.innerHTML = `<rect x="${X(-eps)}" y="${t}" width="${Math.max(0, X(eps) - X(-eps))}" height="${H - t - b}" fill="rgba(255,255,255,.06)"/>` +
+      `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555"/><line x1="${X(0)}" x2="${X(0)}" y1="${t}" y2="${H - b}" stroke="#333"/>` +
+      `<path d="${sq}" fill="none" stroke="#8a8a8a" stroke-width="2"/><path d="${ei}" fill="none" stroke="#ff2a2a" stroke-width="3"/>` +
+      `<text x="${X(0)}" y="${H - b + 18}" fill="#cfcfcf" font-size="13.5" text-anchor="middle">zona sin coste: de −ε a +ε (ε = ${fmt(eps, 2)})</text>` +
+      `<text x="${(l + W - r) / 2}" y="${H - 6}" fill="#9a9a9a" font-size="13" text-anchor="middle">distancia del punto a la predicción</text>` +
+      `<text x="${X(-R * 0.62)}" y="${Y(Math.min(top, (R * 0.62) ** 2)) - 8}" fill="#b0b0b0" font-size="14" text-anchor="middle">cuadrática</text>` +
+      `<text x="${X(R * 0.75)}" y="${Y(R * 0.75 - eps) - 10}" fill="#ff8a8a" font-size="14" text-anchor="middle">ε-insensible</text>`;
+  }
+  p.onDraw = draw; setKind('lin'); re.set(1.5); draw();
+});
+
+/* ===== Copiar código ===== */
+document.querySelectorAll('.code .copy').forEach(b => b.addEventListener('click', async () => {
+  const t = b.parentElement.querySelector('pre').innerText;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Seleccionado: pulsa Ctrl+C'; }
+  setTimeout(() => (b.textContent = 'Copiar'), 2200);
+}));
+
+/* ===== Sección actual en el índice ===== */
+safe('toc', () => {
+  const links = [...document.querySelectorAll('nav.toc a')], map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove('cur')); const a = map.get(e.target.id); if (a) { a.classList.add('cur'); const sc = a.parentElement; sc.scrollLeft = a.offsetLeft - sc.clientWidth / 2 + a.clientWidth / 2; } } }), { rootMargin: '-45% 0px -50% 0px' });
+  map.forEach((a, id) => { const s = $(id); if (s) io.observe(s); });
+});
+}
+
+</script>
+</body>
+</html>
